@@ -82,3 +82,6 @@ Base live main `a91b8a2`; candidate branch `keeper-improvements-20261122` (priva
 3. **One mission at a time:** `missionNow()` (active station `act` > ready oven > things to find > stars > next station > friend), `starBusy()`, mission-tagged voice lines (`Voice.say(id, mission)`; a line whose mission is over is dropped when its turn comes).
 4. **Second halves differ:** `HALF_TWIST` (keyed by stage name) swaps or removes little games that repeated from the first half and turns repeated carry chains into the tea chain; items are changed in place only (saved half indices stay valid).
 Tests: `tools/t_map_pages.js`, `t_mission.js`, `t_halves.js`, `runvoice.sh`; all-stage bot, `t_half_all.py` (live -> candidate) and the focused tests pass (see the handoff folder).
+
+## Keeper 24 Nov 2026: PUBLISHED 5e439ec
+18 named-direction clips from Whisper levelled to the old format and added; fast-forward pushed to ColdGoblin/noga-unicorn main (was eac6d11). Evidence in the handoff folder `tests/publish-20261124/`. Open: real phone check, owner names for rhino and the three candy unicorns.

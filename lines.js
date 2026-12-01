@@ -53,6 +53,10 @@ window.LINES = {
   x_rc_target:"Look at the picture! Put the ingredients in one after another and we make this candy!", x_rc_ok:"Exactly like the picture! The candy is ready!", x_rc_alt:"Wow, that is a different candy! You can try again, like the picture.", x_rc_mix:"What a bubbly mix! Try again, like the picture.", x_rc_help:"Look, the next ingredient is glowing!",
   /* Keeper 23 Nov: go-to and give-to lines that name the real destination */
   go_bird:"Go to the little bird!", go_pitzi:"Go to Pitzi!", go_tree:"Go to the little tree!", go_koko:"Go to Koko!", go_farm:"Go to Grandpa Yehuda and the horses!", go_rhino:"Go to the white rhino!", go_riddletree:"Go to the Riddle Tree!", go_princesses:"Go to the princesses!", go_sheba:"Go to the Queen of Sheba!", go_moon:"Go to the Moon!", go_bouncy:"Go to the Bouncy Castle!", go_bunicorn_mint:"Go to the mint unicorn!", go_jumbo:"Go to the elephant!", go_shoshi:"Go to Shoshi!", x_eat_pink:"Give the pink unicorn something to eat!", x_eat_blue:"Give the blue unicorn something to eat!", x_feed_bilam:"Give Bilam a carrot!", x_table_farm:"Put it on Grandpa Yehuda's table!",
+  /* 1 Dec 2026 (Keeper): stages 16-18 (private candidate) */
+  nw1_intro:"Let's help the cloud boat get home!", nw1_wind:"Turn the wind!", nw1_done:"We made it! What luck!",
+  nw2_intro:"Our friend is stuck. Let's open the water!", nw2_gate:"Try opening the gate!", nw2_done:"The water arrived, our friend is free!",
+  nw3_intro:"The sun wants to open the gate!", nw3_mirror:"Turn the mirror. Yes, the mirror! Turn it slowly.", nw3_done:"The light opened the garden!",
 };
 
 /* Hebrew voice (the owner needs Hebrew sounds). Spoken to a girl, so commands are feminine.
@@ -110,4 +114,8 @@ window.LINES_HE = {
   x_rc_target:"הסתכלי על הציור! שימי את המצרכים בזה אחר זה, ונכין את הממתק!", x_rc_ok:"בדיוק כמו בציור! הממתק מוכן!", x_rc_alt:"וואו, זה ממתק אחר! אפשר לנסות שוב, כמו בציור.", x_rc_mix:"איזו תערובת מבעבעת! נסי שוב, כמו בציור.", x_rc_help:"תראי, המצרך הבא זוהר!",
   /* Keeper 23 Nov: go-to and give-to lines that name the real destination */
   go_bird:"לכי אל הציפור הקטנה!", go_pitzi:"לכי אל פיצי!", go_tree:"לכי אל העץ הקטן!", go_koko:"לכי אל קוקו!", go_farm:"לכי אל סבא יהודה והסוסים!", go_rhino:"לכי אל הקרנף הלבן!", go_riddletree:"לכי אל עץ החידות!", go_princesses:"לכי אל הנסיכות!", go_sheba:"לכי אל מלכת שבא!", go_moon:"לכי אל הירח!", go_bouncy:"לכי אל הבאונסי קאסל!", go_bunicorn_mint:"לכי אל חד-הקרן בצבע המנטה!", go_jumbo:"לכי אל הפיל!", go_shoshi:"לכי אל שושי!", x_eat_pink:"תני לחד-הקרן הוורוד לאכול!", x_eat_blue:"תני לחד-הקרן הכחול לאכול!", x_feed_bilam:"תני גזר לבלעם!", x_table_farm:"שימי על השולחן של סבא יהודה!",
+  /* 1 Dec 2026 (Keeper): stages 16-18 (private candidate); clips voice/he/nw*.wav */
+  nw1_intro:"בואו נעזור לענן-סירה להגיע הביתה", nw1_wind:"תסובבו את הרוח", nw1_done:"הגענו! איזה מזל",
+  nw2_intro:"החבר שלנו תקוע, בואו נפתח את המים", nw2_gate:"נסו לפתוח את השער", nw2_done:"המים הגיעו, החבר חופשי",
+  nw3_intro:"השמש רוצה לפתוח את השער", nw3_mirror:"תסובבו את המראה. כן, את המראה! תסובבו אותה לאט לאט.", nw3_done:"האור פתח את הגן",
 };

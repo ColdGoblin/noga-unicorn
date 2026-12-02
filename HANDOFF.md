@@ -85,3 +85,5 @@ Tests: `tools/t_map_pages.js`, `t_mission.js`, `t_halves.js`, `runvoice.sh`; all
 
 ## Keeper 24 Nov 2026: PUBLISHED 5e439ec
 18 named-direction clips from Whisper levelled to the old format and added; fast-forward pushed to ColdGoblin/noga-unicorn main (was eac6d11). Evidence in the handoff folder `tests/publish-20261124/`. Open: real phone check, owner names for rhino and the three candy unicorns.
+
+## 2 Dec 2026 (Keeper): PRIVATE, not live. Map screens 10-13 and 16-18 joined (art/ui/map_second.jpg, built by tools/mapbuild); one-time reset nogaReset20261202 (old save copied to nogaUnicorn2.before20261202; undo note in game.js). Tests: tools/t_reset_20261202.py, tools/t_map_joined.js. Do not push to main without the owner's go-ahead.

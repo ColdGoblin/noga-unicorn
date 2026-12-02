@@ -1,0 +1,10 @@
+const g=__g;g.reset();const sv=g.s.save,out=[];const q=s=>[...document.querySelectorAll(s)];
+const info=()=>q('#stops .stop').map(b=>+b.dataset.i+1+(b.classList.contains('locked')?'L':b.classList.contains('done')?'D':'o')).join(' ')+' | gate '+q('#stops .gate').length+' back '+q('#stops .back').length;
+g.showMap();out.push('fresh: '+info());
+document.querySelector('#stops .gate').click();out.push('second: '+info());
+document.querySelector('#stops .back').click();out.push('back: '+info());
+for(let i=0;i<18;i++)sv.done[i]=i<9||i==13||i==14;g.showMap();out.push('auto: '+info());
+sv.done[9]=sv.done[10]=true;g.showMap(1);
+const r=q('#stops button').map(b=>b.getBoundingClientRect()),s=document.getElementById('stops').getBoundingClientRect();let ov=0,outside=0;r.forEach((a,i)=>{if(a.left<s.left-1||a.right>s.right+1||a.top<s.top-1||a.bottom>s.bottom+1)outside++;r.slice(i+1).forEach(b=>{if(a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom)ov++})});
+out.push('mid: '+info()+' | overlaps '+ov+' outside '+outside+' stage '+Math.round(s.width)+'x'+Math.round(s.height));
+return out;

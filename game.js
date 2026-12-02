@@ -29,6 +29,11 @@ try { const o = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
 const RESET_FLAG = 'nogaReset20261121';
 try { if (!localStorage.getItem(RESET_FLAG)) { save.done = save.done.map(() => false); save.half = {}; save.sup = false; localStorage.setItem(RESET_FLAG, '1'); localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } } catch (e) {}
 save.dance = true;                    // the Dance button is there from the very first level (owner request, 14 Nov)
+/* second one-time reset, 2 Dec 2026 (owner order), same mechanism as 21 Nov. Before it clears anything, the old save is copied as it was to
+   localStorage 'nogaUnicorn2.before20261202'. Save format: { done: [18 x bool], party: [friend ids] | null, sup: bool, half: { stageIndex: { it: [item indexes], bn: n } } }.
+   UNDO (only if the owner asks): ship a one-time block with a new flag that does localStorage.setItem(SAVE_KEY, localStorage.getItem('nogaUnicorn2.before20261202')) before the save is read. */
+const RESET_FLAG2 = 'nogaReset20261202';
+try { if (!localStorage.getItem(RESET_FLAG2)) { const old = localStorage.getItem(SAVE_KEY); if (old !== null) localStorage.setItem(SAVE_KEY + '.before20261202', old); save.done = save.done.map(() => false); save.half = {}; save.sup = false; localStorage.setItem(SAVE_KEY, JSON.stringify(save)); localStorage.setItem(RESET_FLAG2, '1'); } } catch (e) {}
 function persist(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 
 /* ---------- pictures (Ghost's art; the canvas drawings below are only the fallback if a file is missing) ---------- */
@@ -2077,11 +2082,11 @@ function showPick(i){
   $('pickgo').onclick = () => { ac(); save.party = pickSel.slice(); persist(); $('pick').classList.add('hide'); startLevel(i, pickSel.slice(), true); };
 }
 /* Keeper 23 Nov, owner correction 1: levels 10, 11, 12 and 13 live on a SECOND map screen (stops keep their level ids, unlock rule and save); the first screen keeps the other stages. A big arrow card on each screen turns the page. */
-const MAP_PAGE2 = [9, 10, 11, 12];
-const MAP_PAGE3 = [15, 16, 17];      // 1 Dec 2026 (Keeper): a third map screen for the new stages 16-18
-const mapPageOf = i => MAP_PAGE3.includes(i) ? 2 : MAP_PAGE2.includes(i) ? 1 : 0;
+const MAP_PAGE2 = [9, 10, 11, 12, 15, 16, 17];      // 2 Dec 2026 (owner): the last two map screens are one
+const MAP2_POS = [[14.1, 29.6], [38, 32.4], [62, 29.6], [85.9, 32.4], [75.5, 69.9], [51, 72.7], [26.6, 69.9]];      // vignette centres in art/ui/map_second.jpg
+const mapPageOf = i => MAP_PAGE2.includes(i) ? 1 : 0;
 let mapPage = 0;
-function mapSpot(i){ if (MAP_PAGE3.includes(i)) return [24 + 26 * MAP_PAGE3.indexOf(i), 50]; if (MAP_PAGE2.includes(i)) return [15.5 + 23 * MAP_PAGE2.indexOf(i), 50]; if (i === 13) return [10, 47]; if (i === 14) return [90, 47]; return (IMG.map10 ? MAP10_POS : MAP_POS)[i]; }
+function mapSpot(i){ if (MAP_PAGE2.includes(i)) return MAP2_POS[MAP_PAGE2.indexOf(i)]; if (i === 13) return [10, 47]; if (i === 14) return [90, 47]; return (IMG.map10 ? MAP10_POS : MAP_POS)[i]; }
 function refreshMapArtwork(){
   if (mode !== 'map') return;
   const box = $('stops');
@@ -2110,8 +2115,8 @@ function showMap(page){
     box.appendChild(b);
   });
   const nextPg = nextI >= 0 ? mapPageOf(nextI) : -1, addTurn = (cls, to, label, html, left) => { const t = document.createElement('button'); t.className = cls + (nextPg === to ? ' next' : ''); t.setAttribute('aria-label', label); t.innerHTML = html; if (left) t.style.left = left; t.addEventListener('click', () => { ac(); sfx.pick(); showMap(to); }); box.appendChild(t); };
-  if (mapPage === 0) addTurn('gate', 1, 'next map: levels 10 to 13', MAP_PAGE2.map(i => '<img alt="" src="art/ui/sticker_' + LEVELS[i].sticker + '.png">').join('') + '<b>\u279C</b>');
-  else { addTurn('back', mapPage - 1, 'back to the previous map', '<b>\u25C0</b>'); if (mapPage === 1) addTurn('back', 2, 'next map: levels 16 to 18', '<b>\u279C</b>', '93%'); }
+  if (mapPage === 0) addTurn('gate', 1, 'next map: levels 10 to 13 and 16 to 18', MAP_PAGE2.slice(0, 4).map(i => '<img alt="" src="art/ui/sticker_' + LEVELS[i].sticker + '.png">').join('') + '<b>\u279C</b>');
+  else addTurn('back', 0, 'back to the previous map', '<b>\u25C0</b>');
   refreshMapArtwork();
   $('map').classList.remove('hide');
 }

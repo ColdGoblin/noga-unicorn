@@ -21,6 +21,10 @@ const RB = ['#ff5f7e', '#ffa64d', '#ffe14d', '#6fdc8c', '#5fb8ff', '#b98cff'];
 
 /* ---------- save ---------- */
 const SAVE_KEY = 'nogaUnicorn2';       // new key = everybody starts from zero (progress reset, 14 Nov)
+/* backup for the 2 Dec one-time reset. It must stay FIRST, before any reset step (the 21 Nov one clears progress too), so the copy holds the save as it was. */
+const RESET_FLAG2 = 'nogaReset20261202';
+let backedUp = false;
+try { if (!localStorage.getItem(RESET_FLAG2)) { const old = localStorage.getItem(SAVE_KEY); if (old !== null) localStorage.setItem(SAVE_KEY + '.before20261202', old); backedUp = true; } } catch (e) {}
 try { localStorage.removeItem('nogaUnicorn1'); } catch (e) {}
 let save = { done: [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false], dance: false, sup: false, half: {} };
 try { const o = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
@@ -29,11 +33,10 @@ try { const o = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
 const RESET_FLAG = 'nogaReset20261121';
 try { if (!localStorage.getItem(RESET_FLAG)) { save.done = save.done.map(() => false); save.half = {}; save.sup = false; localStorage.setItem(RESET_FLAG, '1'); localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } } catch (e) {}
 save.dance = true;                    // the Dance button is there from the very first level (owner request, 14 Nov)
-/* second one-time reset, 2 Dec 2026 (owner order), same mechanism as 21 Nov. Before it clears anything, the old save is copied as it was to
+/* second one-time reset, 2 Dec 2026 (owner order), same mechanism as 21 Nov. The old save is copied as it was (at the top of this section) to
    localStorage 'nogaUnicorn2.before20261202'. Save format: { done: [18 x bool], party: [friend ids] | null, sup: bool, half: { stageIndex: { it: [item indexes], bn: n } } }.
    UNDO (only if the owner asks): ship a one-time block with a new flag that does localStorage.setItem(SAVE_KEY, localStorage.getItem('nogaUnicorn2.before20261202')) before the save is read. */
-const RESET_FLAG2 = 'nogaReset20261202';
-try { if (!localStorage.getItem(RESET_FLAG2)) { const old = localStorage.getItem(SAVE_KEY); if (old !== null) localStorage.setItem(SAVE_KEY + '.before20261202', old); save.done = save.done.map(() => false); save.half = {}; save.sup = false; localStorage.setItem(SAVE_KEY, JSON.stringify(save)); localStorage.setItem(RESET_FLAG2, '1'); } } catch (e) {}
+try { if (backedUp) { save.done = save.done.map(() => false); save.half = {}; save.sup = false; localStorage.setItem(SAVE_KEY, JSON.stringify(save)); localStorage.setItem(RESET_FLAG2, '1'); } } catch (e) {}
 function persist(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 
 /* ---------- pictures (Ghost's art; the canvas drawings below are only the fallback if a file is missing) ---------- */

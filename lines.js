@@ -1,6 +1,8 @@
 /* Every spoken line, by clip id. Source of truth: design/VOICE-SCRIPT.md.
    The game plays voice/full/<id>.mp3 when it exists; otherwise the browser reads this text aloud. */
 window.LINES = {
+  r14_again:"Not yet. Look again, then press the green button.", r14_log:"A log! Jump over it!",
+  r14_t_bell:"A magic bell! Tap it and take it.", r14_t_wand:"A bubble wand! Tap it and take it.", r14_t_can:"A watering can! Tap it and take it.", r14_t_kite:"A kite! Tap it and take it.", r14_t_carrot:"A bag of carrots! Tap it and take it.", r14_use:"Tap the picture to use your magic!", r14_magic:"A magic flower! Tap it!", r14_secret:"You found a little unicorn!",
   r14_gust:"Tap the wind spinner to turn the wind!", r14_haz:"Jump over it!", r14_ride:"The cloud boat is waiting! Climb in and fly!", r14_storm:"Wait for the green ring, then tap!", r14_lever:"Pull the handle!", r14_swim:"Press the green button to swim up!", r14_fount:"Wait for the water to go down, then open the gate!", r14_bud:"Tap the flower!", r14_lantern:"A magic lantern! Tap it!", r14_mirror:"A little mirror! Tap it and take it.", r14_place:"Tap the empty circle to put the mirror there.",
   ins_01:"Press the arrows to walk!", ins_02:"Press the green button to jump!", ins_03:"Jump!", ins_04:"Go this way!",
   ins_05:"Jump on the rock!", ins_06:"Press the pink button to dance!", ins_07:"Let's dance!",
@@ -63,6 +65,8 @@ window.LINES = {
 /* Hebrew voice (the owner needs Hebrew sounds). Spoken to a girl, so commands are feminine.
    The game plays voice/he/<id>.mp3 when it exists; otherwise the browser reads this text aloud in Hebrew. */
 window.LINES_HE = {
+  r14_again:"עוד לא. תסתכלי שוב, ואז תקישי על הכפתור הירוק", r14_log:"בול עץ! קפצי מעליו",
+  r14_t_bell:"פעמון קסם! תקישי וקחי אותו", r14_t_wand:"שרביט בועות! תקישי וקחי אותו", r14_t_can:"מזלף! תקישי וקחי אותו", r14_t_kite:"עפיפון! תקישי וקחי אותו", r14_t_carrot:"שק גזרים! תקישי וקחי אותו", r14_use:"תקישי על התמונה כדי להפעיל את הקסם", r14_magic:"פרח קסם! תקישי עליו", r14_secret:"מצאת חד קרן קטן!",
   r14_gust:"תקישו על השבשבת כדי להפוך את הרוח", r14_haz:"קפצי מעל!", r14_ride:"ענן הסירה מחכה. עלי ותעופי!", r14_storm:"חכי לעיגול הירוק, ואז תקישי", r14_lever:"תקישי על הידית", r14_swim:"תלחצי על הכפתור הירוק כדי לשחות למעלה", r14_fount:"חכי שהמים ירדו, ואז תפתחי את השער", r14_bud:"תקישי על הפרח", r14_lantern:"פנס קסם! תקישי עליו", r14_mirror:"מראה קטנה! תקישי וקחי אותה", r14_place:"תקישי על העיגול הריק כדי לשים שם את המראה",
   ins_01:"לחצי על החצים כדי ללכת!", ins_02:"לחצי על הכפתור הירוק כדי לקפוץ!", ins_03:"קפצי!", ins_04:"לכי לכיוון הזה!",
   ins_05:"קפצי על האבן!", ins_06:"לחצי על הכפתור הוורוד כדי לרקוד!", ins_07:"בואי נרקוד!",

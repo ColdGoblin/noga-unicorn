@@ -14,6 +14,12 @@ function collect() {
 function doStation(st) {
   const k = st.kind;
   if (st.done) return;
+  if (['wind', 'gates', 'mirror'].includes(k)) { const y = g.lay(st), GO = g.go, tap = q => { g.tap(st.x + q[0], G + q[1]); step(3); }; at(st.x - 300, G); step(5);
+    const mid = i => { const a = y.nodes[y.segs[i][0]], b = y.nodes[y.segs[i][1]]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
+    if (k === 'gates') { for (const i of (y.pools.length > 1 ? [0, 1, 2, 3] : [0, 1])) if (!st.open[i]) { let n = 0; while (y.fountain === i && g.fountUp(st) && n++ < 400) step(1); tap(mid(i)); } if (st.open[y.leak]) tap(mid(y.leak)); }
+    if (k === 'mirror') { if (y.empty !== undefined) tap(y.mirrors[y.empty]); for (let i = 0; i < y.mirrors.length; i++) { let n = 0; while (st.ang[i] !== y.correct[i] && n++ < 5) tap(y.mirrors[i]); } }
+    if (k === 'wind') for (let i = 0; i < y.vanes.length; i++) { let n = 0; while (st.vane[i] !== y.correct[i] && n++ < 5) tap(y.vanes[i]); }
+    tap(GO); let n = 0; while (!st.done && n++ < 1500) step(1); out.push(st.id + ' ' + st.done); return; }
   if (k === 'count') { g.tap(st.pts[st.pts.length - 1][0], st.pts[st.pts.length - 1][1]); for (const q of st.pts) { g.tap(q[0], q[1]); step(2); } }
   else if (k === 'rain') { at((st.zone[0] + st.zone[1]) / 2, G); let n = 0; while (!st.done && n++ < 6000) { step(1); for (const d of st.drops) if (d.y > G - 100 && d.y < G - 30) P.x = d.x; } }
   else if (k === 'seek') { for (const x of st.pts) { at(x, G); step(2); } const n0 = st.n; if (!st.done) out.push('seek by walking opened ' + n0); for (const x of st.pts) { g.tap(x + 20, G - 150); step(2); } }

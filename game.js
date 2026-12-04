@@ -28,7 +28,7 @@ try { if (!localStorage.getItem(RESET_FLAG2)) { const old = localStorage.getItem
 try { localStorage.removeItem('nogaUnicorn1'); } catch (e) {}
 let save = { done: [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false], dance: false, sup: false, half: {} };
 try { const o = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
-  if (o && Array.isArray(o.done)) { save.done = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].map(i => !!o.done[i]); save.sup = !!o.sup; if (o.half && typeof o.half === 'object') Object.keys(o.half).forEach(k => { const h = o.half[k]; if (+k >= 0 && +k < 18 && h && Array.isArray(h.it)) save.half[k] = { it: h.it.filter(Number.isInteger).slice(0, 60), bn: Math.max(0, h.bn | 0) }; }); if (Array.isArray(o.bag)) save.bag = o.bag.filter(k => typeof k === 'string').slice(0, 20); if (Array.isArray(o.party)) save.party = o.party.filter(k => typeof k === 'string').slice(0, 2); } } catch (e) {}
+  if (o && Array.isArray(o.done)) { save.done = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].map(i => !!o.done[i]); save.sup = !!o.sup; if (o.half && typeof o.half === 'object') Object.keys(o.half).forEach(k => { const h = o.half[k]; if (+k >= 0 && +k < 18 && h && Array.isArray(h.it)) save.half[k] = { it: h.it.filter(Number.isInteger).slice(0, 60), bn: Math.max(0, h.bn | 0) }; }); if (o.secrets && typeof o.secrets === 'object') { save.secrets = {}; for (let i = 0; i < 18; i++) if (Array.isArray(o.secrets[i])) save.secrets[i] = o.secrets[i].filter(Number.isInteger).slice(0, 3); } if (Array.isArray(o.bag)) save.bag = o.bag.filter(k => typeof k === 'string').slice(0, 20); if (Array.isArray(o.party)) save.party = o.party.filter(k => typeof k === 'string').slice(0, 2); } } catch (e) {}
 /* one-time progress reset, 21 Nov 2026 (owner request, after the stage expansion and the bigger Love Party): everyone starts the stages from the beginning ONCE. The flag below is stored in the browser, so later visits keep their progress. Friends she picked (save.party), music and language are kept. */
 const RESET_FLAG = 'nogaReset20261121';
 try { if (!localStorage.getItem(RESET_FLAG)) { save.done = save.done.map(() => false); save.half = {}; save.sup = false; localStorage.setItem(RESET_FLAG, '1'); localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } } catch (e) {}
@@ -834,8 +834,8 @@ LEVELS.push(
   NWL('watergates', 17, 'bunicorn_blue', { holes: [[2000, 2320], [9000, 9340]], stars: [[400, 90, 4], [1950, 240, 6], [4000, 150, 6], [4550, 330, 6], [5100, 200, 6], [8950, 240, 6], [11500, 120, 6]], lv: {
     swim: { a: 3850, b: 5650 },
     stations: [PZ('gates', 'gates', 3200, 'nw2_gate', 'nw2_done'),
-      PZ('gates2', 'gates', 7700, 'nw2_gate', 'nw2_done', { nodes: { S: [-430, -250], A: [-200, -250], PT: [250, -350], B: [-200, -110], PB: [250, -110] }, segs: [['S', 'A'], ['A', 'PT'], ['A', 'B'], ['B', 'PB']], pools: [{ at: [320, -330], segs: [1] }, { at: [320, -100], segs: [3] }], open: [false, false, false, false] }),
-      PZ('gates3', 'gates', 10750, 'r14_fount', 'nw2_done', { fountain: 0, open: [false, false, false, false] })],
+      PZ('gates2', 'gates', 7700, 'nw2_gate', 'nw2_done', { leak: 4, nodes: { D: [-200, -420], S: [-430, -250], A: [-200, -250], PT: [250, -350], B: [-200, -110], PB: [250, -110] }, segs: [['S', 'A'], ['A', 'PT'], ['A', 'B'], ['B', 'PB'], ['A', 'D']], pools: [{ at: [320, -330], segs: [1] }, { at: [320, -100], segs: [3] }], open: [false, false, false, false, true] }),
+      PZ('gates3', 'gates', 10750, 'r14_fount', 'nw2_done', { fountain: 0, open: [false, false, false, false, true] })],
     pops: [{ x: 850, kind: 'lever', gate: 1050, plats: [] }, { x: 1850, kind: 'lever', plats: [cl(2090, 90), cl(2230, 130)] }, { x: 6850, kind: 'lever', gate: 7050 }, { x: 8850, kind: 'lever', plats: [cl(9100, 90), cl(9250, 130)] }, { x: 11550, kind: 'lever', gate: 11750 }],
     haz: [{ x: 1380, kind: 'frog' }, { x: 2650, kind: 'frog', a: 90, sp: 0.025 }, { x: 5950, kind: 'frog' }, { x: 8450, kind: 'frog', a: 110, sp: 0.03 }, { x: 9650, kind: 'frog' }],
     cues: [{ x: 0, say: ['nw2_intro'] }, { x: 600, say: ['r14_lever'] }, { x: 1150, say: ['r14_haz'] }, { x: 3900, say: ['r14_swim'] }] } }),
@@ -847,6 +847,67 @@ LEVELS.push(
     pops: [{ x: 850, kind: 'bud', gate: 1050 }, { x: 1850, kind: 'bud', plats: [cl(2070, 90), cl(2220, 130)] }, { x: 3850, kind: 'lantern', bag: 'lantern', gate: 3990 }, { x: 4650, kind: 'bud', gate: 4850 }, { x: 5450, kind: 'bud', gate: 5650 }, { x: 6850, kind: 'bud', gate: 7050 }, { x: 8850, kind: 'bud', plats: [cl(9090, 90), cl(9240, 130)] }, { x: 9850, kind: 'mirrorpick', bag: 'mirror', gate: 10050 }],
     haz: [{ x: 1380, kind: 'hog' }, { x: 2650, kind: 'hog', a: 90, sp: 0.022 }, { x: 4250, kind: 'hog' }, { x: 5100, kind: 'hog', a: 90, sp: 0.025 }, { x: 8450, kind: 'hog', a: 110, sp: 0.03 }, { x: 11550, kind: 'hog' }],
     cues: [{ x: 0, say: ['nw3_intro'] }, { x: 600, say: ['r14_bud'] }, { x: 1150, say: ['r14_haz'] }, { x: 3700, say: ['r14_lantern'] }, { x: 9650, say: ['r14_mirror'] }] } }));
+/* ---------- Round 14 phase 3 (4 Dec 2026): stages 1-5 get a magic tool each (learn it, then use it twice), flower fences after the self-contained games, gentle obstacles, three hidden foals and one magic flower. Nothing is added to items, so old saves still fit. ---------- */
+const R14 = [ { tool: 'bell', haz: 'puddle' }, { tool: 'wand', haz: 'cloud' }, { tool: 'can', haz: 'hog' }, { tool: 'kite', haz: 'cloud' }, { tool: 'carrot', haz: 'frog' } ];
+function r14Level(lv, cfg, n){
+  const used = [];
+  const free = (x, m) => {       // plain flat ground with nothing else going on around x
+    if (x < 700 || x > lv.friend.x - 500) return false;
+    if (!lv.terrain.some(t => t.top1 === undefined && t.top === G && t.x0 <= x - m && t.x1 >= x + m)) return false;
+    if (lv.rest && Math.abs(x - lv.rest.x) < 380) return false;
+    if ((lv.stations || []).some(q => { const xs = (q.pts || []).map(v => Array.isArray(v) ? v[0] : v).concat(q.zone || [], [q.x]); return x > Math.min(...xs) - 340 && x < Math.max(...xs) + 340; })) return false;
+    if ((lv.plats || []).some(q => x > q.x - 120 && x < q.x + q.w + 120)) return false;
+    if (['pads', 'meets', 'decos'].some(k => (lv[k] || []).some(q => Math.abs(q.x + (k === 'pads' ? q.w / 2 : 0) - x) < 260))) return false;
+    if (lv.slide && x > lv.slide.a - 200 && x < lv.slide.b + 200) return false;
+    return !used.some(u => Math.abs(u - x) < 520); };
+  const spot = (frac, m) => { const c = lv.len * frac; for (let d = 0; d < lv.len; d += 40) for (const x of [c + d, c - d]) if (free(Math.round(x), m)) { used.push(Math.round(x)); return Math.round(x); } return null; };
+  const pops = [], haz = [], secrets = [], cues = [];
+  const stair = x => [{ x: x - 20, w: 130, top: G - 120, kind: 'cloud' }, { x: x + 130, w: 130, top: G - 225, kind: 'cloud' }];
+  const pick = spot(0.09, 200);
+  if (pick !== null) { pops.push({ x: pick, kind: 'take', tool: cfg.tool, bag: cfg.tool, gate: pick + 190 }); cues.push({ x: pick - 450, say: ['r14_t_' + cfg.tool] }); }
+  [0.2, 0.68].forEach((f, i) => { const x = spot(f, 340); if (x === null) return; pops.push({ x, kind: 'use', tool: cfg.tool, gate: i ? undefined : x + 190, plats: stair(x + 40) }); secrets.push({ x: x + 235, y: G - 300 }); if (!i) cues.push({ x: x - 450, say: ['r14_use'] }); });
+  const flower = spot(0.56, 200); if (flower !== null) { pops.push({ x: flower, kind: 'magic' }); cues.push({ x: flower - 450, say: ['r14_magic'] }); }
+  [0.33, 0.45, 0.8, 0.9].forEach((f, i) => { const x = spot(f, 220); if (x === null) return; haz.push({ x, kind: cfg.haz, a: i % 2 ? 70 : 0, sp: 0.025 }); if (haz.length === 1) cues.push({ x: x - 450, say: ['r14_haz'] }); });
+  const last = spot(0.74, 120); if (last !== null) secrets.push({ x: last, y: G - 215 });
+  (lv.stations || []).forEach(q => { if (!['count', 'seek', 'rain'].includes(q.kind)) return;
+    const xs = (q.pts || []).map(v => Array.isArray(v) ? v[0] : v).concat(q.zone || []); if (!xs.length) return; const gx = Math.max(...xs) + 190;
+    if (gx < lv.friend.x - 300 && lv.terrain.some(t => t.x0 < gx - 90 && t.x1 > gx + 40)) q.gate = gx; });
+  lv.pops = pops; lv.haz = haz; lv.secrets = secrets.slice(0, 3); lv.cues = (lv.cues || []).concat(cues);
+}
+R14.forEach((cfg, n) => r14Level(LEVELS[n], cfg, n));
+/* stages 14 (jungle) and 15 (deep sea): 7,600 -> 13,000 with a flag, two puzzles, a memory game and their own mechanic (swinging branches over wide holes; currents and a long swim) */
+const mv = (x, h, a, b, kind) => ({ x, w: 130, top: G - h, kind, move: { a, b, sp: 0.018 } });
+addB(13, 6600, 5400, B => {
+  B.rest(6850, ['pr_14']);
+  [[7150, 7520], [9900, 10300], [11450, 11800]].forEach(h => B.hole(h[0], h[1]));
+  [mv(7260, 90, 7160, 7380, 'branch'), mv(10040, 100, 9910, 10160, 'branch'), mv(11560, 90, 11460, 11660, 'branch')].forEach(o => B.plat(o));
+  B.station(PZ('jwater', 'gates', 8450, 'nw2_gate', 'pr_13'));
+  B.station({ id: 'jsimon', kind: 'simon', x: 9450, hint: 'x_simon', say: ['pr_13'], gate: 9890 });
+  B.station(PZ('jlight', 'mirror', 10900, 'nw3_mirror', 'pr_13'));
+  B.stars(7150, 7500, G - 220, 50, 4); B.stars(9900, 10300, G - 220, 50, 4); B.stars(11900, 12200, G - 90, 40, 4);
+});
+addB(14, 6600, 5400, B => {
+  B.rest(6850, ['pr_14']);
+  B.station(PZ('slight', 'mirror', 7900, 'nw3_mirror', 'pr_13', { sun: [-430, -170], mirrors: [[-230, -170], [-230, -400], [60, -400], [60, -210]], target: [310, -210], correct: [3, 3, 1, 1], start: [0, 1, 3, 0] }));
+  B.station({ id: 'ssimon', kind: 'simon', x: 9050, hint: 'x_simon', say: ['pr_13'], gate: 9500 });
+  B.station(PZ('swater', 'gates', 11000, 'nw2_gate', 'pr_13', { fountain: 0, open: [false, false, false, false, true] }));
+  B.stars(9650, 10300, G - 260, 70, 6); B.stars(11700, 12200, G - 90, 40, 4);
+});
+Object.assign(LEVELS[14], { swim: { a: 9550, b: 10450 }, gusts: [{ x: 7100, w: 300 }, { x: 10050, w: 300 }, { x: 11750, w: 300 }] });
+LEVELS[13].gusts = [];
+/* logs to jump over, and the puddles and jellyfish of 14-15: placed on plain ground, away from everything else */
+LEVELS.forEach((lv, n) => {
+  const taken = (lv.pops || []).concat(lv.haz || [], lv.gusts || []).map(o => o.x);
+  const free = x => x > 600 && x < lv.friend.x - 450 && lv.terrain.some(t => t.top1 === undefined && t.top === G && t.x0 <= x - 220 && t.x1 >= x + 220)
+    && !(lv.rest && Math.abs(x - lv.rest.x) < 300) && !taken.some(u => Math.abs(u - x) < 330)
+    && !(lv.stations || []).some(q => { if (['wind', 'gates', 'mirror'].includes(q.kind)) return x > q.x - 680 && x < q.x + 560; const xs = (q.pts || []).map(v => Array.isArray(v) ? v[0] : v).concat(q.zone || [], [q.x]); return x > Math.min(...xs) - 260 && x < Math.max(...xs) + 260; })
+    && !(lv.plats || []).some(q => x > q.x - 150 && x < q.x + q.w + 150) && !['pads', 'meets', 'decos', 'items'].some(k => (lv[k] || []).some(q => Math.abs(q.x - x) < 170)) && !(lv.slide && x > lv.slide.a - 200 && x < lv.slide.b + 200) && !(lv.flyAt && Math.abs(lv.flyAt - x) < 300);
+  const place = frac => { const c = lv.len * frac; for (let d = 0; d < 2000; d += 40) for (const x of [Math.round(c + d), Math.round(c - d)]) if (free(x)) { taken.push(x); return x; } return null; };
+  lv.logs = [];
+  [0.14, 0.29, 0.52, 0.63, 0.83, 0.93].forEach(f => { const x = place(f); if (x !== null) lv.logs.push({ x }); });
+  if (n === 13 || n === 14) { lv.haz = []; [0.1, 0.24, 0.42, 0.57, 0.72, 0.88].forEach((f, i) => { const x = place(f); if (x !== null) lv.haz.push({ x, kind: n === 13 ? 'frog' : 'jelly', a: i % 2 ? 90 : 0, sp: 0.025 }); }); }
+  if (lv.logs.length) lv.cues = (lv.cues || []).concat([{ x: lv.logs[0].x - 380, say: ['r14_log'] }]);
+});
 LEVELS.forEach(prepLevel);
 
 /* ---------- game state ---------- */
@@ -899,14 +960,15 @@ function startLevel(i, party, resume){
     else if (k === 'rain') { st.n = 0; st.drops = []; st.sp = 40; }
     else if (k === 'seek') { st.n = 0; st.need = st.pts.length; st.rev = st.pts.map(() => 0); }
     else if (k === 'simon') { st.seq = [0, 1, 2, 3].sort(() => Math.random() - 0.5).slice(0, 3); st.phase = 'wait'; st.k = 0; st.t2 = 0; st.lit = [0, 0, 0, 0]; st.on = [false, false, false, false]; st.stand = 0; st.ign = -2; st.prev = -1; st.idle = 0; st.shake = 0; }
-    else if (k === 'wind') { const y = layOf(st); st.vane = y.correct.map(() => 0); st.leg = 0; st.bx = y.route[0][0]; st.by = y.route[0][1]; st.idle = 0; st.sp = []; st.held = false; st.spin = 0; }
-    else if (k === 'gates') { const y = layOf(st); st.open = y.open.slice(); st.wet = y.segs.map(() => 0); st.pf = y.pools.map(() => 0); st.idle = 0; st.clock = 0; }
-    else if (k === 'mirror') { const y = layOf(st); st.ang = y.start.slice(); st.da = y.start.slice(); st.hit = 0; st.idle = 0; st.go = 0; st.placed = y.empty === undefined; }
+    else if (k === 'wind') { st.run = 0; st.rt = 0; st.lock = 0; const y = layOf(st); st.vane = y.correct.map(() => 0); st.leg = 0; st.bx = y.route[0][0]; st.by = y.route[0][1]; st.idle = 0; st.sp = []; st.held = false; st.spin = 0; }
+    else if (k === 'gates') { st.run = 0; st.rt = 0; st.lock = 0; const y = layOf(st); st.open = y.open.slice(); st.wet = y.segs.map(() => 0); st.pf = y.pools.map(() => 0); st.idle = 0; st.clock = 0; }
+    else if (k === 'mirror') { st.run = 0; st.rt = 0; st.lock = 0; const y = layOf(st); st.ang = y.start.slice(); st.da = y.start.slice(); st.hit = 0; st.idle = 0; st.go = 0; st.placed = y.empty === undefined; }
     else if (k === 'rhythm') { st.active = false; st.clock = 0; st.hits = 0; st.fb = 0; st.r = st.r || 300; }
     else if (k === 'machine') { st.n = 0; st.phase = 'fill'; st.run = 0; st.dw = 0;      // round 10: the ingredients float next to the machine, she drags them in
       const th = st.th || [[-470, 130], [-330, 235], [-190, 140]]; st.tok = (st.tokens || ['sugar', 'chocbar', 'strawberry']).map((kind, i) => ({ kind, hx: st.x + th[i][0], hy: G - th[i][1], x: st.x + th[i][0], y: G - th[i][1], s: 'idle', t: 0, ph: i * 2 }));
       st.rc = st.recipes || null; st.seq = []; st.miss = 0; st.shelf = []; st.sel = null; st.demo = 0; st.res = null; st.fbk = null; } });      // Keeper 22 Nov: recipes = ordered ingredients, different orders give different candies
   drag = null;
+  magicT = 0; secretsHere = (L.secrets || []).map((o, k) => ({ ...o, got: ((save.secrets || {})[i] || []).includes(k) }));
   pops = (L.pops || []).map(o => ({ ...o, used: false })); haz = (L.haz || []).map(o => ({ ...o, n: 0, off: false, hx: o.x })); gusts = (L.gusts || []).map(o => ({ ...o, dir: -1 }));
   stars = (L.stars || []).map(o => ({ ...o, y: G - 70, got: false, back: 0 }));
   bonus = (L.bonus || []).map(o => ({ ...o, got: false })); bonusN = 0;
@@ -1188,32 +1250,41 @@ const WCORR = [1, 2, 3];       // up, then right, then down
 const GN = { S: [-430, -200], A: [-170, -200], B: [-170, -90], PT: [260, -200], PB: [260, -90], P: [320, -145] };
 const GSEG = [['S', 'A'], ['A', 'PT'], ['A', 'B'], ['B', 'PB']];       // gate 1 feeds A; gate 2 goes straight to the pool; gates 3 and 4 go round the bottom
 const MS = [-410, -380], MM = [[-170, -380], [-170, -170], [260, -170]], MG = [260, -440], MCORR = [1, 1, 3];       // mirrors: sun, the three mirrors, the garden gate
-const LAY = { wind: { route: WP, vanes: WV, correct: WCORR }, gates: { nodes: GN, segs: GSEG, pools: [{ at: GN.P, segs: [1, 3] }], open: [false, false, true, false] }, mirror: { sun: MS, mirrors: MM, target: MG, correct: MCORR, start: [3, 0, 0] } };
+const LAY = { wind: { route: WP, vanes: WV, correct: WCORR }, gates: { nodes: Object.assign({ D: [-170, -340] }, GN), segs: GSEG.concat([['A', 'D']]), leak: 4, pools: [{ at: GN.P, segs: [1, 3] }], open: [false, false, true, false, true] }, mirror: { sun: MS, mirrors: MM, target: MG, correct: MCORR, start: [3, 0, 0] } };
 function layOf(st){ return st.full || (st.full = Object.assign({}, LAY[st.kind], st.lay || {})); }      // a station without its own layout is exactly the 1 Dec puzzle
 const FOUNT = 260, FOUNT_DOWN = 160;       // the fountain on one gate: up, then down (the gate can be tapped only while it is down)
 const fountUp = st => st.clock % FOUNT >= FOUNT_DOWN;
 const gateMid = (y, i) => { const a = y.nodes[y.segs[i][0]], b = y.nodes[y.segs[i][1]]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
 const parentSeg = (y, i) => y.segs.findIndex(q => q[1] === y.segs[i][0]);
+const GOBTN = [-492, -60];      // the big "go" button: nothing moves until she presses it, so tapping around at random does not solve a puzzle
+function puzzleFail(st){ const y = layOf(st); st.run = 0; st.lock = 180; st.hit = 0; sfx.boing(); burst(st.x + GOBTN[0], G + GOBTN[1], 16, ['#c8c8d8', '#fff'], 'dot'); Voice.say('r14_again');
+  if (st.kind === 'wind') { st.leg = 0; st.held = false; st.bx = y.route[0][0]; st.by = y.route[0][1]; }
+  if (st.kind === 'gates') { st.wet = st.wet.map(() => 0); st.pf = st.pf.map(() => 0); } }
 function puzzleUpdate(st, dt){
   const k = st.kind, y = layOf(st); if (Math.abs(p.x - st.x) < 900) st.idle += dt;
+  if (st.lock > 0) st.lock -= dt;
+  if (st.run) st.rt += dt;
   if (st.idle > 360) { st.idle = 0; Voice.say(st.hint, 'st:' + st.id); }      // nobody touched anything for 6 s: say the hint again
   if (k === 'wind') {
     const i = st.leg, n = y.correct.length;
+    if (st.run && !(y.storm === i) && st.vane[i] !== y.correct[i] && st.rt > 80) { puzzleFail(st); return; }
+    if (st.run && st.rt > 1200) { puzzleFail(st); return; }
     if (y.storm === i && !st.held) { st.spin += dt; const per = st.vane[i] === y.correct[i] ? 150 : 70; if (st.spin > per) { st.spin = 0; st.vane[i] = (st.vane[i] + 1) % 4; sfx.pop(); } }      // the storm turns this vane by itself: tap while the arrow is right
-    const ok = st.vane[i] === y.correct[i] && (y.storm !== i || st.held), a = ok ? y.route[i + 1] : [y.route[i][0] + DIRS[st.vane[i]][0] * 38, y.route[i][1] + DIRS[st.vane[i]][1] * 38];      // the right wind carries the boat on; a wrong wind only nudges it, then it drifts back
+    const ok = st.run && st.vane[i] === y.correct[i] && (y.storm !== i || st.held), a = ok ? y.route[i + 1] : [y.route[i][0] + DIRS[st.vane[i]][0] * 38, y.route[i][1] + DIRS[st.vane[i]][1] * 38];      // the right wind carries the boat on; a wrong wind only nudges it, then it drifts back
     st.bx += (a[0] - st.bx) * Math.min(1, 0.035 * dt); st.by += (a[1] - st.by) * Math.min(1, 0.035 * dt);
-    if (ok && Math.hypot(a[0] - st.bx, a[1] - st.by) < 8) { st.leg++; st.held = false; st.bx = a[0]; st.by = a[1]; sfx.pick(); burst(st.x + a[0], G + a[1], 12, RB, 'star'); progress(); if (st.leg >= n) { st.leg = n; complete(st); } }
+    if (ok && Math.hypot(a[0] - st.bx, a[1] - st.by) < 8) { st.leg++; st.rt = 0; st.held = false; st.bx = a[0]; st.by = a[1]; sfx.pick(); burst(st.x + a[0], G + a[1], 12, RB, 'star'); progress(); if (st.leg >= n) { st.leg = n; complete(st); } }
     if (Math.random() < 0.25) st.sp.push({ x: Math.random() * 900 - 450, y: -120 - Math.random() * 380, l: 0 });
     st.sp.forEach(q => q.l += dt); st.sp = st.sp.filter(q => q.l < 60);
   } else if (k === 'gates') {
     const o = st.open, w = st.wet; st.clock += dt;
-    y.segs.forEach((q, i) => { const pa = parentSeg(y, i), on = o[i] && (pa < 0 || w[pa] > 0.95); w[i] += ((on ? 1 : 0) - w[i]) * Math.min(1, (on ? 0.03 : 0.06) * dt); });
+    y.segs.forEach((q, i) => { const pa = parentSeg(y, i), on = st.run && o[i] && (pa < 0 || w[pa] > 0.95); w[i] += ((on ? 1 : 0) - w[i]) * Math.min(1, (on ? 0.03 : 0.06) * dt); });
     y.pools.forEach((pl, j) => { const fed = pl.segs.some(i => w[i] > 0.95), was = st.pf[j]; st.pf[j] += ((fed ? 1 : 0) - st.pf[j]) * Math.min(1, 0.03 * dt);
       if (st.pf[j] > 0.97) { st.pf[j] = 1; if (was <= 0.97) { burst(st.x + pl.at[0], G + pl.at[1], 30, ['#7fd8ff', '#fff', '#b98cff'], 'star'); sfx.pick(); } } });
+    if (st.run && ((y.leak !== undefined && w[y.leak] > 0.9) || st.rt > 420)) { puzzleFail(st); return; }
     if (st.pf.every(v => v > 0.97)) complete(st);
   } else if (k === 'mirror') {
     for (let i = 0; i < y.mirrors.length; i++) { const d = ((st.ang[i] - st.da[i]) % 4 + 4) % 4; st.da[i] += (d > 2 ? d - 4 : d) * Math.min(1, 0.25 * dt); }
-    const b = mirrorBeam(st); if (b.hit) { st.hit += dt; if (st.hit > 40) { st.go = 1; burst(st.x + y.target[0], G + y.target[1], 40, ['#ffe14d', '#fff', '#ff9fd0'], 'star'); complete(st); } } else st.hit = 0;
+    const b = mirrorBeam(st); if (st.run && !b.hit && st.rt > 150) { puzzleFail(st); return; } if (st.run && b.hit) { st.hit += dt; if (st.hit > 40) { st.go = 1; burst(st.x + y.target[0], G + y.target[1], 40, ['#ffe14d', '#fff', '#ff9fd0'], 'star'); complete(st); } } else st.hit = 0;
   }
 }
 function mirrorBeam(st){
@@ -1232,6 +1303,8 @@ function mirrorBeam(st){
 }
 function puzzleTap(st, w){
   const k = st.kind, y = layOf(st), near = (d, r) => Math.hypot(w.x - (st.x + d[0]), w.y - (G + d[1])) < r;
+  if (near(GOBTN, 75)) { if (!st.run && !(st.lock > 0)) { st.run = 1; st.rt = 0; st.idle = 0; sfx.sup(); burst(st.x + GOBTN[0], G + GOBTN[1], 14, RB, 'star'); } else sfx.boing(); return true; }
+  if (st.lock > 0 || (st.run && !(k === 'wind' && y.storm === st.leg))) return w.x < st.x + 420;
   if (k === 'wind') { for (let i = 0; i < y.vanes.length; i++) if (near(y.vanes[i], 70)) { st.idle = 0; const at = [st.x + y.vanes[i][0], G + y.vanes[i][1]];
       if (y.storm === i && st.leg <= i) { if (st.leg === i && st.vane[i] === y.correct[i]) { st.held = true; sfx.star(); burst(at[0], at[1], 16, RB, 'star'); progress(); } else sfx.boing(); return true; }
       st.vane[i] = (st.vane[i] + 1) % 4; sfx.pop(); burst(at[0], at[1], 8, ['#fff', '#cfe9ff'], 'dot'); progress(); return true; } }
@@ -1241,7 +1314,10 @@ function puzzleTap(st, w){
         st.ang[i] = (st.ang[i] + 1) % 4; tone(440 + i * 90, 0.25, 'triangle', 0.1); progress(); return true; } }
   return false;
 }
+function drawGo(st){ if (st.done) return; const x = st.x + GOBTN[0], y = G + GOBTN[1], r = 52 + (!st.run && !(st.lock > 0) ? Math.sin(T * 0.15) * 4 : 0);
+  circ(x, y, r + 8, '#fff'); circ(x, y, r, st.lock > 0 ? '#b8b8c8' : st.run ? '#ffd84d' : '#3fbf6a'); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(x - 17, y - 25); ctx.lineTo(x + 27, y); ctx.lineTo(x - 17, y + 25); ctx.fill(); }
 function drawPuzzle(st){
+  drawGo(st);
   const k = st.kind, X = st.x, Y = G, y = layOf(st);
   if (k === 'wind') {
     const WP = y.route, WV = y.vanes, END = WP[WP.length - 1];
@@ -1266,6 +1342,7 @@ function drawPuzzle(st){
         ctx.strokeStyle = '#5fc9e8'; ctx.lineWidth = 24; ctx.beginPath(); ctx.moveTo(X + a[0], Y + a[1]); ctx.lineTo(ex, ey); ctx.stroke();
         ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 4; ctx.setLineDash([14, 22]); ctx.lineDashOffset = -T * 1.4; ctx.beginPath(); ctx.moveTo(X + a[0], Y + a[1]); ctx.lineTo(ex, ey); ctx.stroke(); ctx.setLineDash([]); } };
     for (let i = 0; i < GSEG.length; i++) seg(i, st.wet[i]);
+    if (y.leak !== undefined) { const d = GN[GSEG[y.leak][1]]; ell(X + d[0], Y + d[1], 40, 22, '#3a2f4a'); ctx.strokeStyle = '#ff6b6b'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(X + d[0] - 16, Y + d[1] - 14); ctx.lineTo(X + d[0] + 16, Y + d[1] + 14); ctx.moveTo(X + d[0] + 16, Y + d[1] - 14); ctx.lineTo(X + d[0] - 16, Y + d[1] + 14); ctx.stroke(); }      // the broken pipe: water must not go there
     circ(X + GN.S[0] - 30, Y + GN.S[1], 38, '#5fc9e8'); circ(X + GN.S[0] - 30, Y + GN.S[1], 20, 'rgba(255,255,255,.55)');      // the spring
     y.pools.forEach((pl, j) => { const pim = IMG.nw_pool; if (pim) pic(pim, X + pl.at[0], Y + pl.at[1] + 60, y.pools.length > 1 ? 160 : 200); else ell(X + pl.at[0], Y + pl.at[1], 110, 70, '#5fc9e8');
       if (st.pf[j] > 0.01) { ctx.globalAlpha = st.pf[j] * 0.7; ell(X + pl.at[0], Y + pl.at[1] - 2, 70, 38, '#9fe8ff'); ctx.globalAlpha = 1; } });
@@ -1276,7 +1353,7 @@ function drawPuzzle(st){
   } else if (k === 'mirror') {
     const b = mirrorBeam(st); ctx.lineCap = 'round'; const MS = y.sun, MM = y.mirrors, MG = y.target, MCORR = y.correct;
     circ(X + MS[0], Y + MS[1], 46, '#ffe14d'); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + T * 0.01; ctx.strokeStyle = '#ffd84d'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(X + MS[0] + Math.cos(a) * 56, Y + MS[1] + Math.sin(a) * 56); ctx.lineTo(X + MS[0] + Math.cos(a) * 76, Y + MS[1] + Math.sin(a) * 76); ctx.stroke(); }
-    ctx.globalAlpha = 0.9; b.segs.forEach(s => { ctx.strokeStyle = '#ffd84d'; ctx.lineWidth = 16; ctx.beginPath(); ctx.moveTo(X + s[0], Y + s[1]); ctx.lineTo(X + s[2], Y + s[3]); ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(X + s[0], Y + s[1]); ctx.lineTo(X + s[2], Y + s[3]); ctx.stroke(); }); ctx.globalAlpha = 1;
+    ctx.globalAlpha = 0.9; (st.run || st.done ? b.segs : b.segs.slice(0, 1)).forEach(s => { ctx.strokeStyle = '#ffd84d'; ctx.lineWidth = 16; ctx.beginPath(); ctx.moveTo(X + s[0], Y + s[1]); ctx.lineTo(X + s[2], Y + s[3]); ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(X + s[0], Y + s[1]); ctx.lineTo(X + s[2], Y + s[3]); ctx.stroke(); }); ctx.globalAlpha = 1;
     const gim = (st.go || st.done) ? IMG.nw_garden_gate_open : IMG.nw_garden_gate_closed; if (gim) pic(gim, X + MG[0], Y + MG[1] + 70, 110); else rr(X + MG[0] - 50, Y + MG[1] - 80, 100, 160, 10, st.go ? '#6fdc8c' : '#a98fc4');
     if (y.bud) { const bx = X + y.bud[0], by = Y + y.bud[1], lit = b.segs.some(q => y.bud[0] >= Math.min(q[0], q[2]) - 6 && y.bud[0] <= Math.max(q[0], q[2]) + 6 && Math.abs(q[1] - y.bud[1]) < 8 && Math.abs(q[3] - y.bud[1]) < 8); if (lit) for (let a = 0; a < 6; a++) circ(bx + Math.cos(a * 1.047 + T * 0.02) * 30, by + Math.sin(a * 1.047 + T * 0.02) * 30, 20, '#ff9fd0'); circ(bx, by, 18, lit ? '#ffd84d' : '#6fbf73'); }
     for (let i = 0; i < MM.length; i++) { const mx = X + MM[i][0], my = Y + MM[i][1], im = IMG.nw_mirror;
@@ -1287,9 +1364,10 @@ function drawPuzzle(st){
 }
 /* ---------- round 14: soft gates, gentle obstacles, winds, things to tap, the tool bag ---------- */
 function addPlats(o){ (o.plats || []).forEach(q => { const pl = { ...q, dx: 0 }, pb = PB[pl.kind]; pl.dw = pl.w * 1.2; pl.h = pl.dw * pb[3] / pb[2]; plats.push(pl); }); }
+let secretsHere = [], gateFrom = 0, magicT = 0;
 function softGates(){ const g = []; sts.forEach(s => { if (s.gate && !s.done) g.push(s.gate); }); pops.forEach(o => { if (o.gate && !o.used) g.push(o.gate); }); return g; }
-const POP_Y = { bud: 90, lever: 90, lantern: 110, mirrorpick: 110 };
-function popUse(o){ o.used = true; addPlats(o); sfx.star(); burst(o.x, G - POP_Y[o.kind], 22, RB, 'star'); progress();
+const POP_Y = { bud: 90, lever: 90, lantern: 110, mirrorpick: 110, take: 110, use: 110, magic: 90 };
+function popUse(o){ o.used = true; addPlats(o); if (o.kind === 'magic') { magicT = 1200; sfx.sup(); for (let i = 0; i < 12; i++) bonus.push({ x: o.x + 120 + i * 75, y: Math.round(G - 250 - Math.sin(i * 0.9) * 90), got: false, sky: 1 }); } sfx.star(); burst(o.x, G - POP_Y[o.kind], 22, RB, 'star'); progress();
   if (o.bag) { save.bag = save.bag || []; if (!save.bag.includes(o.bag)) { save.bag.push(o.bag); persist(); } } }
 function worldTap(w){
   for (const o of pops) if (!o.used && Math.abs(w.x - o.x) < 95 && Math.abs(w.y - (G - POP_Y[o.kind])) < 110 && Math.abs(p.x - o.x) < 700) { popUse(o); return true; }
@@ -1298,17 +1376,34 @@ function worldTap(w){
 }
 function worldUpdate(dt){
   if (p.inv > 0) p.inv -= dt;
+  (L.logs || []).forEach(l => { if (p.fly > 0 || p.bubble > 0 || p.y <= G - 66) return; const side = gateFrom <= l.x - 55 ? -1 : gateFrom >= l.x + 55 ? 1 : 0;      // a log: she has to jump over it
+    if (side && (p.x - (l.x + side * 55)) * side < 0) { p.x = l.x + side * 55; p.vx = 0; if (!(l.told > T)) { l.told = T + 300; sfx.boing(); glow('bj'); } } });
+  if (magicT > 0) { magicT -= dt; if (Math.random() < 0.4) burst(p.x + rand(-30, 30), p.y - rand(0, 90), 1, RB, 'star'); }
+  secretsHere.forEach((q, i) => { if (q.got) return; const d = Math.hypot(q.x - p.x, q.y - (p.y - 62));
+    if (d < 330 && T > (q.next || 0)) { q.next = T + 110; tone(1050, 0.12, 'sine', 0.07, 1400); }      // it chimes when she is near
+    if (d < 78) { q.got = true; save.secrets = save.secrets || {}; (save.secrets[li] = save.secrets[li] || []).push(i); persist(); sfx.win(); burst(q.x, q.y, 30, RB, 'star'); Voice.say('r14_secret'); progress(); } });
   gusts.forEach(g => { if (p.x > g.x && p.x < g.x + g.w && !(p.fly > 0) && p.bubble <= 0) p.x += g.dir * (g.dir < 0 ? 6.2 : 2.5) * dt; });      // a head wind is stronger than her walk: tap the vane to turn it
   haz.forEach(h => { h.hx = h.x + (h.a || 0) * Math.sin(T * (h.sp || 0));
     if (h.off || fin || p.inv > 0 || p.fly > 0 || p.bubble > 0 || Math.abs(p.x - h.hx) >= 52 || p.y <= G - 66) return;
     const dir = p.x < h.hx ? -1 : 1; p.x = clamp(p.x + dir * 120, 60, L.len - 60); p.vy = -8; p.on = false; p.inv = 70; h.n++; sfx.boing(); burst(p.x, p.y - 60, 14, ['#ffe14d', '#fff'], 'star');
     const lost = Math.min(3, bonusN); bonusN -= lost; for (let i = 0; i < lost; i++) bonus.push({ x: p.x + dir * (70 + i * 55), y: G - 110, got: false });      // never a loss: the stars wait right there
     if (h.n >= 3) { h.off = true; burst(h.hx, G - 40, 30, RB, 'star'); sfx.star(); } });      // after three bumps the way is cleared for her
-  softGates().forEach(x => { if (p.x > x - 40 && p.fly > 0) p.x = x - 40; else if (p.x > x - 40) { p.x = x - 40; p.vx = 0; } });
+  softGates().forEach(x => { if (p.x > x - 40 && (L.puzzle || gateFrom <= x - 39)) { p.x = x - 40; p.vx = 0; } });
+}
+const TOOL_BG = { bell: '#ffd84d', wand: '#9fe8ff', can: '#8fd68f', kite: '#ff9fd0', carrot: '#ffb347' };
+function drawTool(k, x, y){
+  if (k === 'bell') { ctx.fillStyle = '#e0a100'; ctx.beginPath(); ctx.moveTo(x - 28, y + 18); ctx.quadraticCurveTo(x - 22, y - 34, x, y - 32); ctx.quadraticCurveTo(x + 22, y - 34, x + 28, y + 18); ctx.fill(); circ(x, y + 25, 9, '#8a5a00'); }
+  else if (k === 'wand') { ctx.strokeStyle = '#7a4fb0'; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - 22, y + 28); ctx.lineTo(x + 6, y - 4); ctx.stroke(); ctx.strokeStyle = '#2f8fd0'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(x + 14, y - 14, 18, 0, 7); ctx.stroke(); }
+  else if (k === 'can') { rr(x - 24, y - 12, 38, 36, 8, '#2f8f5f'); ctx.strokeStyle = '#2f8f5f'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(x + 10, y + 8); ctx.lineTo(x + 34, y - 18); ctx.stroke(); ctx.beginPath(); ctx.arc(x - 6, y - 12, 16, Math.PI, 0); ctx.stroke(); }
+  else if (k === 'kite') { ctx.fillStyle = '#d6336c'; ctx.beginPath(); ctx.moveTo(x, y - 34); ctx.lineTo(x + 24, y - 6); ctx.lineTo(x, y + 20); ctx.lineTo(x - 24, y - 6); ctx.fill(); ctx.strokeStyle = '#7a2048'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x, y + 20); ctx.quadraticCurveTo(x + 16, y + 30, x, y + 40); ctx.stroke(); }
+  else { ctx.fillStyle = '#e8590c'; ctx.beginPath(); ctx.moveTo(x - 16, y - 14); ctx.lineTo(x + 16, y - 14); ctx.lineTo(x, y + 36); ctx.fill(); for (let a = -1; a <= 1; a++) ell(x + a * 11, y - 26, 6, 14, '#2f9e44', a * 0.5); }
 }
 function drawWorldThings(){
+  secretsHere.forEach(q => { if (q.got || q.x < camX - 100 || q.x > camX + VW + 100) return; const y = q.y + Math.sin(T * 0.08 + q.x) * 5; circ(q.x, y, 34, 'rgba(255,255,255,.45)'); const im = IMG.cloudunicorn_happy; if (im) pic(im, q.x, y + 28, 58); else circ(q.x, y, 18, '#fff'); });
   pops.forEach(o => { if (o.x < camX - 200 || o.x > camX + VW + 200) return; const x = o.x, y = G - POP_Y[o.kind], bob = Math.sin(T * 0.1) * 5;
-    if (o.kind === 'bud') { ctx.fillStyle = '#4c9657'; ctx.fillRect(x - 6, y, 12, G - y); if (o.used) { for (let a = 0; a < 6; a++) circ(x + Math.cos(a * 1.047) * 38, y + Math.sin(a * 1.047) * 38, 26, '#ff9fd0'); circ(x, y, 22, '#ffd84d'); } else { ell(x, y, 28, 40, '#ff8fc7'); ell(x - 14, y + 14, 14, 28, '#6fbf73'); ell(x + 14, y + 14, 14, 28, '#6fbf73'); } }
+    if (o.kind === 'take' || o.kind === 'use') { if (o.kind === 'take' ? !o.used : true) { ctx.globalAlpha = o.used ? 0.4 : 1; circ(x, y + bob, 46, TOOL_BG[o.tool]); circ(x, y + bob, 38, '#fff'); drawTool(o.tool, x, y + bob); ctx.globalAlpha = 1; } }
+    else if (o.kind === 'magic') { ctx.fillStyle = '#4c9657'; ctx.fillRect(x - 6, y, 12, G - y); for (let a = 0; a < 8; a++) circ(x + Math.cos(a * 0.785 + T * 0.03) * 34, y + Math.sin(a * 0.785 + T * 0.03) * 34, 19, o.used ? '#ddd' : RB[a % 6]); circ(x, y, 22, '#fff3a0'); }
+    else if (o.kind === 'bud') { ctx.fillStyle = '#4c9657'; ctx.fillRect(x - 6, y, 12, G - y); if (o.used) { for (let a = 0; a < 6; a++) circ(x + Math.cos(a * 1.047) * 38, y + Math.sin(a * 1.047) * 38, 26, '#ff9fd0'); circ(x, y, 22, '#ffd84d'); } else { ell(x, y, 28, 40, '#ff8fc7'); ell(x - 14, y + 14, 14, 28, '#6fbf73'); ell(x + 14, y + 14, 14, 28, '#6fbf73'); } }
     else if (o.kind === 'lever') { rr(x - 40, G - 30, 80, 30, 10, '#8a6fa8'); ctx.save(); ctx.translate(x, G - 26); ctx.rotate(o.used ? 0.7 : -0.7); rr(-7, -90, 14, 90, 7, '#a8744a'); circ(0, -92, 22, o.used ? '#6fdc8c' : '#ff5f7e'); ctx.restore(); }
     else if (!o.used) { circ(x, y + bob, 56, 'rgba(255,240,150,.5)'); if (o.kind === 'lantern') { rr(x - 26, y - 30 + bob, 52, 62, 14, '#8a5a2c'); rr(x - 18, y - 22 + bob, 36, 46, 10, '#ffe14d'); ctx.strokeStyle = '#8a5a2c'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(x, y - 30 + bob, 18, Math.PI, 0); ctx.stroke(); } else { const im = IMG.nw_mirror; if (im) ctx.drawImage(im, x - 44, y - 44 + bob, 88, 88); else circ(x, y + bob, 32, '#9fe8ff'); } }
     if (!o.used && Math.abs(p.x - x) < 500) { ctx.strokeStyle = 'rgba(255,240,120,.95)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(x, G - POP_Y[o.kind], 62 + Math.sin(T * 0.25) * 6, 0, 7); ctx.stroke(); } });
@@ -1317,10 +1412,14 @@ function drawWorldThings(){
     ctx.strokeStyle = g.dir < 0 ? 'rgba(255,255,255,.95)' : 'rgba(190,255,205,.95)'; ctx.lineWidth = 7; ctx.lineCap = 'round';
     for (let i = 0; i < 7; i++) { const q = ((T * 5 * g.dir + i * 97) % g.w + g.w) % g.w, wx = g.x + q, wy = G - 40 - (i * 37) % 150; ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx + 42, wy); ctx.moveTo(wx + (g.dir < 0 ? 0 : 42) - g.dir * 14, wy - 12); ctx.lineTo(wx + (g.dir < 0 ? 0 : 42), wy); ctx.lineTo(wx + (g.dir < 0 ? 0 : 42) - g.dir * 14, wy + 12); ctx.stroke(); } });
   haz.forEach(h => { if (h.off || h.hx < camX - 100 || h.hx > camX + VW + 100) return; const x = h.hx, y = G - 30;
-    if (h.kind === 'hog') { for (let i = 0; i < 9; i++) { const a = Math.PI + i * Math.PI / 8; ctx.strokeStyle = '#7a5a3a'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * 48, y + Math.sin(a) * 44); ctx.stroke(); } ell(x, y + 4, 38, 28, '#b98a58'); }
+    if (h.kind === 'jelly') { const by = y - 14 + Math.sin(T * 0.08 + h.x) * 8; ell(x, by, 36, 28, '#c58aff'); for (let i = -2; i <= 2; i++) rr(x + i * 13 - 3, by + 16, 6, 26, 3, '#a66be0'); }
+    else if (h.kind === 'puddle') { ell(x, G - 8, 46, 14, '#8a5a3a'); ell(x, G - 22, 24, 18, '#a8744a'); }
+    else if (h.kind === 'hog') { for (let i = 0; i < 9; i++) { const a = Math.PI + i * Math.PI / 8; ctx.strokeStyle = '#7a5a3a'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * 48, y + Math.sin(a) * 44); ctx.stroke(); } ell(x, y + 4, 38, 28, '#b98a58'); }
     else if (h.kind === 'frog') { ell(x, y + 4, 40, 28, '#5fbf5f'); circ(x - 18, y - 22, 14, '#5fbf5f'); circ(x + 18, y - 22, 14, '#5fbf5f'); }
     else { [[-26, 6, 24], [0, -8, 32], [28, 6, 24]].forEach(q => circ(x + q[0], y + q[1], q[2], '#8a86b8')); }
     circ(x - 14, y - 8, 7, '#fff'); circ(x + 14, y - 8, 7, '#fff'); circ(x - 13, y - 7, 4, '#333'); circ(x + 13, y - 7, 4, '#333'); });
+  (L.logs || []).forEach(l => { if (l.x < camX - 100 || l.x > camX + VW + 100) return; rr(l.x - 30, G - 62, 60, 64, 22, '#9a6a45'); ell(l.x, G - 58, 30, 14, '#d9a86c'); ell(l.x, G - 58, 16, 7, '#b98a58');
+    if (Math.abs(p.x - l.x) < 240) { const ay = G - 130 - Math.abs(Math.sin(T * 0.12)) * 14; ctx.fillStyle = '#3fbf6a'; ctx.beginPath(); ctx.moveTo(l.x, ay - 26); ctx.lineTo(l.x + 22, ay); ctx.lineTo(l.x - 22, ay); ctx.fill(); } });
   softGates().forEach(gx => { if (gx < camX - 100 || gx > camX + VW + 100) return; for (let j = 0; j < 7; j++) { const y = G - 30 - j * 52, x = gx + (j % 2 ? 10 : -10); circ(x, y, 30, '#63bd69'); for (let a = 0; a < 5; a++) circ(x + Math.cos(a * 1.257 + j) * 13, y + Math.sin(a * 1.257 + j) * 13, 9, j % 2 ? '#ff9fd0' : '#fff'); circ(x, y, 7, '#ffd84d'); } });
   if (L.swim) { ctx.fillStyle = 'rgba(90,190,240,.34)'; ctx.fillRect(L.swim.a, G - 520, L.swim.b - L.swim.a, 520); for (let i = 0; i < 26; i++) { const bx = L.swim.a + (i * 211) % (L.swim.b - L.swim.a), by = G - ((T * 1.5 + i * 67) % 510); circ(bx, by, 7 + i % 3 * 3, 'rgba(255,255,255,.6)'); } }
 }
@@ -1349,6 +1448,7 @@ function update(dt){
   L.cues.forEach(c => { if (!c.done && p.x >= c.x) { c.done = true; let af = false; c.say.forEach(id => { const star = id === 'ins_10' || (af && /^num_/.test(id)); af = id === 'ins_10'; Voice.say(id, star ? 'stars' : (id === L.ins || /^x_find_/.test(id)) ? 'items' : undefined); }); if (c.glow) glow(c.glow);
     if (c.show === 'dance' && !save.dance) { save.dance = true; persist(); showButtons(); } } });
 
+  gateFrom = p.x;
   const dancing = p.dance > 0, locked = !!fin || p.bubble > 0;
   // walk
   let ax = 0; if (!locked && !dancing) { if (keys.left) ax -= 1; if (keys.right) ax += 1; }
@@ -1370,7 +1470,7 @@ function update(dt){
   const swimming = L.swim && p.x > L.swim.a && p.x < L.swim.b;
   if (swimming && wantJump && !p.on && !locked) { p.vy = -7.5; sfx.pop(); burst(p.x, p.y - 20, 6, ['#fff', '#7fd8ff'], 'dot'); wantJump = false; }      // round 14: in the water every press is one more swim stroke
   // jump
-  if (wantJump && p.on && !locked && !dancing) { p.vy = L.floaty ? -13.4 : -15.2; p.on = false; p.squash = 1.25; sfx.jump(); meetPress('jump'); if ($('bj').classList.contains('glow')) glow(null); }
+  if (wantJump && p.on && !locked && !dancing) { p.vy = magicT > 0 ? -20 : L.floaty ? -13.4 : -15.2; p.on = false; p.squash = 1.25; sfx.jump(); meetPress('jump'); if ($('bj').classList.contains('glow')) glow(null); }
   else if (wantJump && !p.on && !p.hop2 && !(p.fly > 0) && !locked && !dancing && has('hop')) { p.vy = L.floaty ? -11.5 : -13; p.hop2 = 1; p.squash = 1.2; sfx.jump(); burst(p.x, p.y - 10, 14, RB, 'star'); powerUsed('hop'); }      // round 12: a hop friend gives a second jump in the air
   // super jump
   if (wantSuper && !locked && p.on && meter >= 3) { p.vy = -21.5; p.on = false; p.wings = 1; meter = 0; p.dance = 0; sfx.sup(); Voice.say('ex_04'); $('bs').classList.remove('ready', 'glow'); }
@@ -1506,7 +1606,7 @@ function update(dt){
   parts.forEach(q => { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += q.g * dt; q.life -= 0.02 * dt; });
   parts = parts.filter(q => q.life > 0);
   flowers.forEach(f => f.t += dt);
-  { const pz = L.puzzle && sts.find(s => PUZ[s.kind] && Math.abs(p.x - s.x) < 760), camT = pz ? pz.x - 40 - VW / 2 : p.x - VW * 0.36;      // stages 16-18: the whole puzzle stays in view while she is at it
+  { const pz = sts.find(s => PUZ[s.kind] && Math.abs(p.x - s.x) < 760), camT = pz ? pz.x - 66 - VW / 2 : p.x - VW * 0.36;      // stages 16-18: the whole puzzle stays in view while she is at it
     camX += (clamp(camT, 0, Math.max(0, L.len - VW)) - camX) * 0.12 * dt; }
   camY += (clamp(p.y - 400, -480, 0) - camY) * 0.1 * dt;          // the view rises with her when she climbs up to clouds and branches
 }
@@ -2061,7 +2161,7 @@ function draw(){
     const fsc = FSC(f.kind); drawFriend(f.kind, x, y, true, { face: fc, bounce: p.dance > 0 || !!fin, scale: fsc }); drawBadge(f, x, y, fsc);
   });
   if (L.boatFly && p.fly > 0 && IMG.nw_cloudboat) pic(IMG.nw_cloudboat, p.x, p.y + 62, 250);
-  const seeThrough = L.puzzle && sts.some(q => PUZ[q.kind] && !q.done && Math.abs(p.x - q.x) < 560);      // round 14: at an unsolved puzzle she and the helper unicorn are half see-through, so no gate or mirror hides behind them
+  const seeThrough = sts.some(q => PUZ[q.kind] && !q.done && Math.abs(p.x - q.x) < 560);      // round 14: at an unsolved puzzle she and the helper unicorn are half see-through, so no gate or mirror hides behind them
   if (seeThrough) ctx.globalAlpha = 0.5;
   drawHero(); if (seeThrough) ctx.globalAlpha = 0.5;
   { const ua = IMG.ufly_a || IMG.cloudunicorn_happy, ub = IMG.ufly_b || ua, uh = IMG.ufly_happy || ua;     // the little unicorn flies above Noga's head (round 3: it took the bird's old place)
@@ -2071,6 +2171,7 @@ function draw(){
   parts.forEach(q => { ctx.globalAlpha = clamp(q.life, 0, 1); if (q.shape === 'star') star5(q.x, q.y, q.s, q.c); else if (q.shape === 'petal') ell(q.x, q.y, q.s, q.s * 0.6, q.c, q.x * 0.05 + T * 0.05); else circ(q.x, q.y, q.s, q.c); }); ctx.globalAlpha = 1;
   ctx.restore();
   drawDark();
+  if (secretsHere.length) { const gx = VW - 232; rr(gx, 98, 214, 46, 23, 'rgba(255,255,255,.7)'); secretsHere.forEach((q, i) => { circ(gx + 52 + i * 54, 121, 15, q.got ? '#ff8fc7' : 'rgba(170,170,190,.45)'); if (q.got && IMG.cloudunicorn_happy) pic(IMG.cloudunicorn_happy, gx + 52 + i * 54, 135, 30); }); }
   // top bar: what she is collecting, and the star meter
   if (L.puzzle) { /* stages 16-18: nothing to collect, no goal bars */ }
   else if (items.length <= 6) { rr(18, 14, 34 + items.length * 62, 76, 38, 'rgba(255,255,255,.75)');
@@ -2246,6 +2347,6 @@ showButtons();
 /* for testing in the browser console */
 window.__g = {
   get s(){ return { mode, li, meets: meets.map(m => m.kind + (m.done ? "!" : "")), x: p && Math.round(p.x), y: p && Math.round(p.y), on: p && p.on, got, total: items.length, meter, fin: !!fin, followers: followers.map(f => f.kind), said: Voice.last, save }; },
-  keys, world: () => ({ pops, haz, gusts, gates: softGates() }), lay: layOf, fountUp, flyers: () => flyers, rings: () => rings, fly: k => startFly(flyers[k || 0]), held: v => { jumpHeld = !!v; }, start: startLevel, finale: () => startFinale(), fx: () => fx, goLevel, pickSel: () => pickSel, P: () => p, sts: () => sts, pocket: () => pocket, goalMet: () => goalMet(), LV: () => L, gnd: groundAt, bonus: () => bonus, plats: () => plats, jump(){ wantJump = true; }, tapPocket, tune: () => myTune, tap: (x, y) => tapWorld({ x, y }), showMap: p => showMap(p), Voice, act: () => act && act.id, mission: () => missionNow(), vq: () => ({ q: Voice.q.slice(), qm: { ...Voice.qm }, last: Voice.last, busy: Voice.busy }), goLine, starBusy, mapInfo: () => ({ page: mapPage, stops: Array.from(document.querySelectorAll('#stops .stop')).map(b => +b.dataset.i), turn: (document.querySelector('#stops .gate,#stops .back') || {}).className }), dance(){ wantDance = true; }, sup(){ wantSuper = true; },
+  keys, world: () => ({ pops, haz, gusts, gates: softGates(), secrets: secretsHere, logs: L.logs || [] }), go: GOBTN, lay: layOf, fountUp, flyers: () => flyers, rings: () => rings, fly: k => startFly(flyers[k || 0]), held: v => { jumpHeld = !!v; }, start: startLevel, finale: () => startFinale(), fx: () => fx, goLevel, pickSel: () => pickSel, P: () => p, sts: () => sts, pocket: () => pocket, goalMet: () => goalMet(), LV: () => L, gnd: groundAt, bonus: () => bonus, plats: () => plats, jump(){ wantJump = true; }, tapPocket, tune: () => myTune, tap: (x, y) => tapWorld({ x, y }), showMap: p => showMap(p), Voice, act: () => act && act.id, mission: () => missionNow(), vq: () => ({ q: Voice.q.slice(), qm: { ...Voice.qm }, last: Voice.last, busy: Voice.busy }), goLine, starBusy, mapInfo: () => ({ page: mapPage, stops: Array.from(document.querySelectorAll('#stops .stop')).map(b => +b.dataset.i), turn: (document.querySelector('#stops .gate,#stops .back') || {}).className }), dance(){ wantDance = true; }, sup(){ wantSuper = true; },
   step(n){ if (mode === 'finale' || (mode === 'end' && fx)) { for (let i = 0; i < n; i++) finaleUpdate(1); drawFinale(); return; } for (let i = 0; i < n; i++) { if (mode === 'finale') { finaleUpdate(1); continue; } update(1); } if (mode === 'finale') drawFinale(); else draw(); }, tp(x){ p.x = x; p.y = G; p.vy = 0; }, dragTok(st, i, tx, ty){ const t = st.tok[i]; if (!dragStart({ x: t.x, y: t.y })) return false; dragMove({ x: tx === undefined ? st.x : tx, y: ty === undefined ? G - 330 : ty }); dragEnd(); return true; }, cam: () => ({ x: camX, y: camY }), items: () => items, meets: () => meets, reset(){ localStorage.removeItem(SAVE_KEY); }
 };

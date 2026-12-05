@@ -970,7 +970,7 @@ function startLevel(i, party, resume){
       const th = st.th || [[-470, 130], [-330, 235], [-190, 140]]; st.tok = (st.tokens || ['sugar', 'chocbar', 'strawberry']).map((kind, i) => ({ kind, hx: st.x + th[i][0], hy: G - th[i][1], x: st.x + th[i][0], y: G - th[i][1], s: 'idle', t: 0, ph: i * 2 }));
       st.rc = st.recipes || null; st.seq = []; st.miss = 0; st.shelf = []; st.sel = null; st.demo = 0; st.res = null; st.fbk = null; } });      // Keeper 22 Nov: recipes = ordered ingredients, different orders give different candies
   drag = null;
-  magicT = 0; moonMagic = false; secretsHere = (L.secrets || []).map((o, k) => ({ ...o, got: ((save.secrets || {})[i] || []).includes(k) }));
+  (L.logs || []).forEach(l => { l.n = 0; l.off = false; l.told = 0; }); sts.forEach(st => { st.wait = 0; st.fails = 0; st.miss = 0; st.said = 0; st.ht = 0; }); magicT = 0; moonMagic = false; secretsHere = (L.secrets || []).map((o, k) => ({ ...o, got: ((save.secrets || {})[i] || []).includes(k) }));
   pops = (L.pops || []).map(o => ({ ...o, used: false })); haz = (L.haz || []).map(o => ({ ...o, n: 0, off: false, hx: o.x })); gusts = (L.gusts || []).map(o => ({ ...o, dir: -1 }));
   stars = (L.stars || []).map(o => ({ ...o, y: G - 70, got: false, back: 0 }));
   bonus = (L.bonus || []).map(o => ({ ...o, got: false })); bonusN = 0;
@@ -1113,7 +1113,7 @@ function simonHit(st, c){
     if (st.tune.length >= 3) { st.phase = 'echo'; st.t2 = 0; myTune = st.tune.slice(); Voice.say('x_tune_back'); } return; }
   if (c === st.seq[st.k]) { st.on[c] = true; st.lit[c] = 40; tone(SIMON_TONE[c], 0.4, 'triangle', 0.14); burst(lanternX(st, c), G - 130, 10, RB, 'star'); st.k++; progress();
     if (st.k >= 3) { st.on = [true, true, true, true]; st.phase = 'done'; complete(st); } else if (st.k === 2) Voice.say('pr_04'); }
-  else { st.shake = 40; sfx.boing(); Voice.say('pr_11'); st.phase = 'show'; st.t2 = 0; st.k = 0; st.on = [false, false, false, false]; }
+  else { st.miss = (st.miss || 0) + 1; st.shake = 40; sfx.boing(); Voice.say('pr_11'); st.phase = 'show'; st.t2 = 0; st.k = 0; st.on = [false, false, false, false]; }
 }
 function miniUpdate(st, dt){
   const cx = p.x, cy = p.y - 62, k = st.kind;
@@ -1255,23 +1255,24 @@ const MS = [-410, -380], MM = [[-170, -380], [-170, -170], [260, -170]], MG = [2
 const LAY = { wind: { route: WP, vanes: WV, correct: WCORR }, gates: { nodes: Object.assign({ D: [-170, -340] }, GN), segs: GSEG.concat([['A', 'D']]), leak: 4, pools: [{ at: GN.P, segs: [1, 3] }], open: [false, false, true, false, true] }, mirror: { sun: MS, mirrors: MM, target: MG, correct: MCORR, start: [3, 0, 0] } };
 function layOf(st){ return st.full || (st.full = Object.assign({}, LAY[st.kind], st.lay || {})); }      // a station without its own layout is exactly the 1 Dec puzzle
 const FOUNT = 260, FOUNT_DOWN = 160;       // the fountain on one gate: up, then down (the gate can be tapped only while it is down)
-const fountUp = st => st.clock % FOUNT >= FOUNT_DOWN;
+const fountUp = st => helpLevel(st) < 2 && st.clock % FOUNT >= FOUNT_DOWN;      // after two misses the jet stays down
 const gateMid = (y, i) => { const a = y.nodes[y.segs[i][0]], b = y.nodes[y.segs[i][1]]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
 const parentSeg = (y, i) => y.segs.findIndex(q => q[1] === y.segs[i][0]);
 const GOBTN = [-492, -60];      // the big "go" button: nothing moves until she presses it, so tapping around at random does not solve a puzzle
-function puzzleFail(st){ const y = layOf(st); st.run = 0; st.lock = 180; st.hit = 0; sfx.boing(); burst(st.x + GOBTN[0], G + GOBTN[1], 16, ['#c8c8d8', '#fff'], 'dot'); Voice.say('r14_again');
+function puzzleFail(st){ const y = layOf(st); st.run = 0; st.fails = (st.fails || 0) + 1; st.lock = 180; st.hit = 0; sfx.boing(); burst(st.x + GOBTN[0], G + GOBTN[1], 16, ['#c8c8d8', '#fff'], 'dot'); Voice.say('r14_again');
   if (st.kind === 'wind') { st.leg = 0; st.held = false; st.bx = y.route[0][0]; st.by = y.route[0][1]; }
   if (st.kind === 'gates') { st.wet = st.wet.map(() => 0); st.pf = st.pf.map(() => 0); } }
 function puzzleUpdate(st, dt){
   const k = st.kind, y = layOf(st); if (Math.abs(p.x - st.x) < 900) st.idle += dt;
   if (st.lock > 0) st.lock -= dt;
+  helpPuzzle(st, dt);
   if (st.run) st.rt += dt;
   if (st.idle > 360) { st.idle = 0; Voice.say(st.hint, 'st:' + st.id); }      // nobody touched anything for 6 s: say the hint again
   if (k === 'wind') {
     const i = st.leg, n = y.correct.length;
     if (st.run && !(y.storm === i) && st.vane[i] !== y.correct[i] && st.rt > 80) { puzzleFail(st); return; }
     if (st.run && st.rt > 1200) { puzzleFail(st); return; }
-    if (y.storm === i && !st.held) { st.spin += dt; const per = st.vane[i] === y.correct[i] ? 150 : 70; if (st.spin > per) { st.spin = 0; st.vane[i] = (st.vane[i] + 1) % 4; sfx.pop(); } }      // the storm turns this vane by itself: tap while the arrow is right
+    if (y.storm === i && !st.held) { st.spin += dt; const slow = helpLevel(st) >= 2 ? 2 : 1, per = (st.vane[i] === y.correct[i] ? 150 : 70) * slow; if (helpLevel(st) >= 3 && st.leg === i && st.vane[i] === y.correct[i]) st.held = true; if (st.spin > per) { st.spin = 0; st.vane[i] = (st.vane[i] + 1) % 4; sfx.pop(); } }      // the storm turns this vane by itself: tap while the arrow is right
     const ok = st.run && st.vane[i] === y.correct[i] && (y.storm !== i || st.held), a = ok ? y.route[i + 1] : [y.route[i][0] + DIRS[st.vane[i]][0] * 38, y.route[i][1] + DIRS[st.vane[i]][1] * 38];      // the right wind carries the boat on; a wrong wind only nudges it, then it drifts back
     st.bx += (a[0] - st.bx) * Math.min(1, 0.035 * dt); st.by += (a[1] - st.by) * Math.min(1, 0.035 * dt);
     if (ok && Math.hypot(a[0] - st.bx, a[1] - st.by) < 8) { st.leg++; st.rt = 0; st.held = false; st.bx = a[0]; st.by = a[1]; sfx.pick(); burst(st.x + a[0], G + a[1], 12, RB, 'star'); progress(); if (st.leg >= n) { st.leg = n; complete(st); } }
@@ -1383,10 +1384,51 @@ function worldTap(w){
   for (const g of gusts) if (Math.abs(w.x - (g.x - 20)) < 90 && w.y > G - 340 && w.y < G - 80 && Math.abs(p.x - g.x) < 800) { g.dir = -g.dir; sfx.pop(); burst(g.x - 20, G - 200, 14, ['#fff', '#cfe9ff'], 'dot'); progress(); return true; }
   return false;
 }
+/* ---------- stuck help (owner, 5 Dec: she is 5; some challenge, never frustrating). First she tries alone; then the thing to touch glows and the voice repeats; then a friend does it for her. Frames: 60 = 1 s. ---------- */
+const helpLevel = st => (st.fails >= 4 || st.wait > 5400) ? 3 : (st.fails >= 2 || st.wait > 2400) ? 2 : (st.fails >= 1 || st.wait > 1200) ? 1 : 0;
+function helpTarget(st){       // the next thing in a puzzle that is not right yet: { i, at, fix }
+  const y = layOf(st), k = st.kind;
+  if (k === 'wind') { const i = y.vanes.findIndex((v, j) => j !== y.storm && st.vane[j] !== y.correct[j]); return i < 0 ? null : { at: y.vanes[i], fix: () => { st.vane[i] = y.correct[i]; } }; }
+  if (k === 'gates') { const need = []; y.pools.forEach(pl => { for (let i = pl.segs[0]; i >= 0; i = parentSeg(y, i)) need.push(i); });
+    let i = need.find(j => !st.open[j]); if (i === undefined && y.leak !== undefined && st.open[y.leak]) i = y.leak;
+    return i === undefined ? null : { at: gateMid(y, i), fix: () => { st.open[i] = !st.open[i]; } }; }
+  if (y.empty !== undefined && !st.placed) return { at: y.mirrors[y.empty], fix: () => { st.placed = true; } };
+  const i = y.mirrors.findIndex((m, j) => st.ang[j] !== y.correct[j]); return i < 0 ? null : { at: y.mirrors[i], fix: () => { st.ang[i] = y.correct[i]; } };
+}
+function helpSparkle(x, y){ sfx.star(); burst(x, y, 18, RB, 'star'); progress(); }
+function helpPuzzle(st, dt){
+  if (st.done || st.run || Math.abs(p.x - st.x) > 600) return;
+  st.wait += dt; const lv = helpLevel(st);
+  if (lv > st.said) { st.said = lv; Voice.say(st.hint, 'st:' + st.id); }
+  if (lv < 3 || st.lock > 0) return;
+  st.ht += dt; const t = helpTarget(st);
+  if (t) { if (st.ht > 150) { st.ht = 0; t.fix(); helpSparkle(st.x + t.at[0], G + t.at[1]); } }
+  else if (st.ht > 600) { st.ht = 0; st.run = 1; st.rt = 0; helpSparkle(st.x + GOBTN[0], G + GOBTN[1]); }       // everything is set and she still has not pressed GO
+}
+function helpUpdate(dt){
+  pops.forEach(o => { if (o.used || !o.gate || p.x < o.x - 300 || p.x > o.gate + 20) return; o.wait = (o.wait || 0) + dt;
+    if (o.wait > 360 && !o.said) { o.said = 1; Voice.say(o.kind === 'take' ? (o.tool === 'lantern' ? 'r14_lantern' : 'r14_t_' + o.tool) : o.kind === 'use' ? 'r14_use' : o.kind === 'mirrorpick' ? 'r14_mirror' : 'r14_' + o.kind); }
+    if (o.wait > 1500) popUse(o); });
+  gusts.forEach(q => { if (q.dir > 0 || p.x < q.x - 200 || p.x > q.x + q.w) return; q.wait = (q.wait || 0) + dt;
+    if (q.wait > 360 && !q.said) { q.said = 1; Voice.say('r14_gust'); } if (q.wait > 900) { q.dir = 1; helpSparkle(q.x - 20, G - 200); } });
+  sts.forEach(st => { if (st.done) return;
+    if (st.kind === 'rain' && p.x > st.zone[0] - 100 && p.x < st.zone[1] + 100) { st.wait += dt; if (st.wait > 900) st.drops.forEach(d => { d.x += clamp(p.x - d.x, -2.5, 2.5) * dt; }); }
+    if (st.kind === 'simon' && st.gate && Math.abs(p.x - st.x) < 560) { st.wait += dt;
+      if (st.phase === 'input' && (st.miss >= 3 || st.wait > 1800)) st.lit[st.seq[st.k]] = Math.max(st.lit[st.seq[st.k]], 12);       // the next lantern stays lit
+      if (st.miss >= 6 || st.wait > 3600) { st.on = [true, true, true, true]; st.phase = 'done'; complete(st); } } });
+}
+function drawHelp(){
+  const ring = (x, y) => { ctx.strokeStyle = '#ffcf1f'; ctx.lineWidth = 11; ctx.beginPath(); ctx.arc(x, y, 74 + Math.sin(T * 0.2) * 10, 0, 7); ctx.stroke();
+    const ay = y - 108 - Math.abs(Math.sin(T * 0.12)) * 18; ctx.fillStyle = '#ffcf1f'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x, ay + 24); ctx.lineTo(x - 24, ay - 6); ctx.lineTo(x + 24, ay - 6); ctx.closePath(); ctx.stroke(); ctx.fill(); };
+  pops.forEach(o => { if (!o.used && o.wait > 360) ring(o.x, G - POP_Y[o.kind]); });
+  gusts.forEach(q => { if (q.dir < 0 && q.wait > 360) ring(q.x - 20, G - 200); });
+  sts.forEach(st => { if (st.done || !PUZ[st.kind] || st.run || !helpLevel(st) || Math.abs(p.x - st.x) > 600) return; const t = helpTarget(st); if (t) ring(st.x + t.at[0], G + t.at[1]); else ring(st.x + GOBTN[0], G + GOBTN[1]); });
+}
 function worldUpdate(dt){
+  helpUpdate(dt);
   if (p.inv > 0) p.inv -= dt;
-  (L.logs || []).forEach(l => { if (p.fly > 0 || p.bubble > 0 || p.y <= G - 66) return; const side = gateFrom <= l.x - 55 ? -1 : gateFrom >= l.x + 55 ? 1 : 0;      // a log: she has to jump over it
-    if (side && (p.x - (l.x + side * 55)) * side < 0) { p.x = l.x + side * 55; p.vx = 0; if (!(l.told > T)) { l.told = T + 300; sfx.boing(); glow('bj'); } } });
+  (L.logs || []).forEach(l => { if (l.off || p.fly > 0 || p.bubble > 0 || p.y <= G - 66) return; const side = gateFrom <= l.x - 55 ? -1 : gateFrom >= l.x + 55 ? 1 : 0;      // a log: she has to jump over it
+    if (side && (p.x - (l.x + side * 55)) * side < 0) { p.x = l.x + side * 55; p.vx = 0; if (!(l.told > T)) { l.told = T + 300; l.n = (l.n || 0) + 1; sfx.boing(); glow('bj'); if (l.n > 1) Voice.say('r14_log'); if (l.n >= 4) { l.off = true; helpSparkle(l.x, G - 40); glow(null); } } } });
   if (magicT > 0) { magicT -= dt; if (Math.random() < 0.4) burst(p.x + rand(-30, 30), p.y - rand(0, 90), 1, RB, 'star'); }
   secretsHere.forEach((q, i) => { if (q.got) return; const d = Math.hypot(q.x - p.x, q.y - (p.y - 62));
     if (d < 330 && T > (q.next || 0)) { q.next = T + 110; tone(1050, 0.12, 'sine', 0.07, 1400); }      // it chimes when she is near
@@ -1429,7 +1471,7 @@ function drawWorldThings(){
     else if (h.kind === 'frog') { ell(x, y + 4, 40, 28, '#5fbf5f'); circ(x - 18, y - 22, 14, '#5fbf5f'); circ(x + 18, y - 22, 14, '#5fbf5f'); }
     else { [[-26, 6, 24], [0, -8, 32], [28, 6, 24]].forEach(q => circ(x + q[0], y + q[1], q[2], '#8a86b8')); }
     circ(x - 14, y - 8, 7, '#fff'); circ(x + 14, y - 8, 7, '#fff'); circ(x - 13, y - 7, 4, '#333'); circ(x + 13, y - 7, 4, '#333'); });
-  (L.logs || []).forEach(l => { if (l.x < camX - 100 || l.x > camX + VW + 100) return; const k = L.name === 'deepsea' ? 'log_sea' : 'log';
+  (L.logs || []).forEach(l => { if (l.off || l.x < camX - 100 || l.x > camX + VW + 100) return; const k = L.name === 'deepsea' ? 'log_sea' : 'log';
     if (IMG['r14_' + k]) { const b = R14B[k]; ctx.drawImage(IMG['r14_' + k], b[0], b[1], b[2], b[3], l.x - 55, G - 62, 110, 64); }      // squeezed to the height she has to jump
     else { rr(l.x - 30, G - 62, 60, 64, 22, '#9a6a45'); ell(l.x, G - 58, 30, 14, '#d9a86c'); ell(l.x, G - 58, 16, 7, '#b98a58'); }
     if (Math.abs(p.x - l.x) < 240) { const ay = G - 130 - Math.abs(Math.sin(T * 0.12)) * 14; ctx.fillStyle = '#3fbf6a'; ctx.beginPath(); ctx.moveTo(l.x, ay - 26); ctx.lineTo(l.x + 22, ay); ctx.lineTo(l.x - 22, ay); ctx.fill(); } });
@@ -2148,7 +2190,7 @@ function draw(){
   meets.forEach(m => { const hy = m.hop > 0 ? Math.abs(Math.sin(m.hop * 0.25)) * 60 : 0; drawFriend(m.kind, m.x, G - hy, m.done, { bounce: m.done, face: p.x < m.x ? -1 : 1 });
     if (!m.done) { const by = G - (FH[m.kind] || 100) - 70 + Math.sin(T * 0.1) * 6; circ(m.x, by, 34, 'rgba(255,255,255,.9)'); ctx.fillStyle = '#ff5fa8'; ctx.font = 'bold 40px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(m.do === 'dance' ? '♪' : '↑', m.x, by + 14); } });
   plats.forEach(drawPlat); drawFly();
-  drawStations(); drawWorldThings(); drawWishes(); drawTapHints();
+  drawStations(); drawWorldThings(); drawHelp(); drawWishes(); drawTapHints();
   // the friend she is helping
   const fr = L.friend, fy = G - (fr.on || 0);
   if (fin && L.fireworks && IMG.prop_party_firework) { ctx.globalAlpha = Math.min(1, fin.t / 40) * 0.95; const w = 1100, h = w * 1024 / 1536; ctx.drawImage(IMG.prop_party_firework, fr.x - w / 2, G - 130 - h, w, h); ctx.globalAlpha = 1; }

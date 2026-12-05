@@ -848,7 +848,8 @@ LEVELS.push(
     haz: [{ x: 1380, kind: 'hog' }, { x: 2650, kind: 'hog', a: 90, sp: 0.022 }, { x: 4250, kind: 'hog' }, { x: 5100, kind: 'hog', a: 90, sp: 0.025 }, { x: 8450, kind: 'hog', a: 110, sp: 0.03 }, { x: 11550, kind: 'hog' }],
     cues: [{ x: 0, say: ['nw3_intro'] }, { x: 600, say: ['r14_bud'] }, { x: 1150, say: ['r14_haz'] }, { x: 3700, say: ['r14_lantern'] }, { x: 9650, say: ['r14_mirror'] }] } }));
 /* ---------- Round 14 phase 3 (4 Dec 2026): stages 1-5 get a magic tool each (learn it, then use it twice), flower fences after the self-contained games, gentle obstacles, three hidden foals and one magic flower. Nothing is added to items, so old saves still fit. ---------- */
-const R14 = [ { tool: 'bell', haz: 'puddle' }, { tool: 'wand', haz: 'cloud' }, { tool: 'can', haz: 'hog' }, { tool: 'kite', haz: 'cloud' }, { tool: 'carrot', haz: 'frog' } ];
+const R14 = [ { tool: 'bell', haz: 'puddle' }, { tool: 'wand', haz: 'cloud' }, { tool: 'can', haz: 'hog' }, { tool: 'kite', haz: 'cloud' }, { tool: 'carrot', haz: 'frog' },
+  { use: 'bud' }, { tool: 'lantern', cue: 'r14_lantern', haz: 'cloud', dark: true }, { use: 'lever', haz: 'hog' }, { use: 'bud', haz: 'puddle' }, { use: 'lever', haz: 'cloud', moon: true } ];
 function r14Level(lv, cfg, n){
   const used = [];
   const free = (x, m) => {       // plain flat ground with nothing else going on around x
@@ -863,15 +864,16 @@ function r14Level(lv, cfg, n){
   const spot = (frac, m) => { const c = lv.len * frac; for (let d = 0; d < lv.len; d += 40) for (const x of [c + d, c - d]) if (free(Math.round(x), m)) { used.push(Math.round(x)); return Math.round(x); } return null; };
   const pops = [], haz = [], secrets = [], cues = [];
   const stair = x => [{ x: x - 20, w: 130, top: G - 120, kind: 'cloud' }, { x: x + 130, w: 130, top: G - 225, kind: 'cloud' }];
-  const pick = spot(0.09, 200);
-  if (pick !== null) { pops.push({ x: pick, kind: 'take', tool: cfg.tool, bag: cfg.tool, gate: pick + 190 }); cues.push({ x: pick - 450, say: ['r14_t_' + cfg.tool] }); }
-  [0.2, 0.68].forEach((f, i) => { const x = spot(f, 340); if (x === null) return; pops.push({ x, kind: 'use', tool: cfg.tool, gate: i ? undefined : x + 190, plats: stair(x + 40) }); secrets.push({ x: x + 235, y: G - 300 }); if (!i) cues.push({ x: x - 450, say: ['r14_use'] }); });
-  const flower = spot(0.56, 200); if (flower !== null) { pops.push({ x: flower, kind: 'magic' }); cues.push({ x: flower - 450, say: ['r14_magic'] }); }
-  [0.33, 0.45, 0.8, 0.9].forEach((f, i) => { const x = spot(f, 220); if (x === null) return; haz.push({ x, kind: cfg.haz, a: i % 2 ? 70 : 0, sp: 0.025 }); if (haz.length === 1) cues.push({ x: x - 450, say: ['r14_haz'] }); });
+  const pick = cfg.tool ? spot(0.09, 200) : null;
+  if (pick !== null) { pops.push({ x: pick, kind: 'take', tool: cfg.tool, bag: cfg.tool, gate: pick + 190 }); cues.push({ x: pick - 450, say: [cfg.cue || 'r14_t_' + cfg.tool] }); }
+  [0.2, 0.68].forEach((f, i) => { const x = spot(f, 340); if (x === null) return; pops.push({ x, kind: cfg.use || 'use', tool: cfg.tool, gate: i ? undefined : x + 190, plats: stair(x + 40) }); secrets.push({ x: x + 235, y: G - 300 }); if (!i) cues.push({ x: x - 450, say: [cfg.use ? 'r14_' + cfg.use : 'r14_use'] }); });
+  const flower = spot(0.56, 200); if (flower !== null) { pops.push({ x: flower, kind: 'magic', moon: cfg.moon }); cues.push({ x: flower - 450, say: ['r14_magic'] }); }
+  if (cfg.haz) [0.33, 0.45, 0.8, 0.9].forEach((f, i) => { const x = spot(f, 220); if (x === null) return; haz.push({ x, kind: cfg.haz, a: i % 2 ? 70 : 0, sp: 0.025 }); if (haz.length === 1) cues.push({ x: x - 450, say: ['r14_haz'] }); });
   const last = spot(0.74, 120); if (last !== null) secrets.push({ x: last, y: G - 215 });
   (lv.stations || []).forEach(q => { if (!['count', 'seek', 'rain'].includes(q.kind)) return;
     const xs = (q.pts || []).map(v => Array.isArray(v) ? v[0] : v).concat(q.zone || []); if (!xs.length) return; const gx = Math.max(...xs) + 190;
     if (gx < lv.friend.x - 300 && lv.terrain.some(t => t.x0 < gx - 90 && t.x1 > gx + 40)) q.gate = gx; });
+  if (cfg.dark && pick !== null) lv.dark = { a: Math.round(lv.len * 0.42), b: Math.round(lv.len * 0.58) };      // a dark stretch; the lantern she picked up widens her light
   lv.pops = pops; lv.haz = haz; lv.secrets = secrets.slice(0, 3); lv.cues = (lv.cues || []).concat(cues);
 }
 R14.forEach((cfg, n) => r14Level(LEVELS[n], cfg, n));
@@ -968,7 +970,7 @@ function startLevel(i, party, resume){
       const th = st.th || [[-470, 130], [-330, 235], [-190, 140]]; st.tok = (st.tokens || ['sugar', 'chocbar', 'strawberry']).map((kind, i) => ({ kind, hx: st.x + th[i][0], hy: G - th[i][1], x: st.x + th[i][0], y: G - th[i][1], s: 'idle', t: 0, ph: i * 2 }));
       st.rc = st.recipes || null; st.seq = []; st.miss = 0; st.shelf = []; st.sel = null; st.demo = 0; st.res = null; st.fbk = null; } });      // Keeper 22 Nov: recipes = ordered ingredients, different orders give different candies
   drag = null;
-  magicT = 0; secretsHere = (L.secrets || []).map((o, k) => ({ ...o, got: ((save.secrets || {})[i] || []).includes(k) }));
+  magicT = 0; moonMagic = false; secretsHere = (L.secrets || []).map((o, k) => ({ ...o, got: ((save.secrets || {})[i] || []).includes(k) }));
   pops = (L.pops || []).map(o => ({ ...o, used: false })); haz = (L.haz || []).map(o => ({ ...o, n: 0, off: false, hx: o.x })); gusts = (L.gusts || []).map(o => ({ ...o, dir: -1 }));
   stars = (L.stars || []).map(o => ({ ...o, y: G - 70, got: false, back: 0 }));
   bonus = (L.bonus || []).map(o => ({ ...o, got: false })); bonusN = 0;
@@ -1371,10 +1373,10 @@ function drawPuzzle(st){
 }
 /* ---------- round 14: soft gates, gentle obstacles, winds, things to tap, the tool bag ---------- */
 function addPlats(o){ (o.plats || []).forEach(q => { const pl = { ...q, dx: 0 }, pb = PB[pl.kind]; pl.dw = pl.w * 1.2; pl.h = pl.dw * pb[3] / pb[2]; plats.push(pl); }); }
-let secretsHere = [], gateFrom = 0, magicT = 0;
+let secretsHere = [], gateFrom = 0, magicT = 0, moonMagic = false;
 function softGates(){ const g = []; sts.forEach(s => { if (s.gate && !s.done) g.push(s.gate); }); pops.forEach(o => { if (o.gate && !o.used) g.push(o.gate); }); return g; }
 const POP_Y = { bud: 90, lever: 90, lantern: 110, mirrorpick: 110, take: 110, use: 110, magic: 90 };
-function popUse(o){ o.used = true; addPlats(o); if (o.kind === 'magic') { magicT = 1200; sfx.sup(); for (let i = 0; i < 12; i++) bonus.push({ x: o.x + 120 + i * 75, y: Math.round(G - 250 - Math.sin(i * 0.9) * 90), got: false, sky: 1 }); } sfx.star(); burst(o.x, G - POP_Y[o.kind], 22, RB, 'star'); progress();
+function popUse(o){ o.used = true; addPlats(o); if (o.kind === 'magic') { magicT = 1200; moonMagic = !!o.moon; sfx.sup(); for (let i = 0; i < 12; i++) bonus.push({ x: o.x + 120 + i * 75, y: Math.round(G - 250 - Math.sin(i * 0.9) * 90), got: false, sky: 1 }); } sfx.star(); burst(o.x, G - POP_Y[o.kind], 22, RB, 'star'); progress();
   if (o.bag) { save.bag = save.bag || []; if (!save.bag.includes(o.bag)) { save.bag.push(o.bag); persist(); } } }
 function worldTap(w){
   for (const o of pops) if (!o.used && Math.abs(w.x - o.x) < 95 && Math.abs(w.y - (G - POP_Y[o.kind])) < 110 && Math.abs(p.x - o.x) < 700) { popUse(o); return true; }
@@ -1397,7 +1399,7 @@ function worldUpdate(dt){
     if (h.n >= 3) { h.off = true; burst(h.hx, G - 40, 30, RB, 'star'); sfx.star(); } });      // after three bumps the way is cleared for her
   softGates().forEach(x => { if (p.x > x - 40 && (L.puzzle || gateFrom <= x - 39)) { p.x = x - 40; p.vx = 0; } });
 }
-const TOOL_BG = { bell: '#ffd84d', wand: '#9fe8ff', can: '#8fd68f', kite: '#ff9fd0', carrot: '#ffb347' };
+const TOOL_BG = { lantern: '#c9a3ff', bell: '#ffd84d', wand: '#9fe8ff', can: '#8fd68f', kite: '#ff9fd0', carrot: '#ffb347' };
 function drawTool(k, x, y){
   if (art('tool_' + k, x, y + 34, 0, k === 'can' ? 42 : 68)) return;
   if (k === 'bell') { ctx.fillStyle = '#e0a100'; ctx.beginPath(); ctx.moveTo(x - 28, y + 18); ctx.quadraticCurveTo(x - 22, y - 34, x, y - 32); ctx.quadraticCurveTo(x + 22, y - 34, x + 28, y + 18); ctx.fill(); circ(x, y + 25, 9, '#8a5a00'); }
@@ -1508,7 +1510,7 @@ function update(dt){
   else {
     const py = p.y;
     (L.drafts || []).forEach(d => { if (p.x > d.x && p.x < d.x + d.w && p.y > G - d.h) { p.vy = Math.max(p.vy - 0.95 * dt, -9); if (Math.random() < 0.25) parts.push({ x: p.x + rand(-40, 40), y: p.y - rand(0, 80), vx: 0, vy: 1.5, life: 0.7, c: '#fff', s: rand(3, 6), shape: 'dot', g: 0 }); } });     // the wind lifts her
-    p.vy += (swimming ? 0.2 : p.wings && p.vy > 0 ? 0.22 : L.floaty ? 0.44 : 0.62) * dt; if (swimming && p.vy > 3.2) p.vy = 3.2; if (p.vy > 16) p.vy = 16;
+    p.vy += (swimming ? 0.2 : p.wings && p.vy > 0 ? 0.22 : magicT > 0 && moonMagic ? 0.3 : L.floaty ? 0.44 : 0.62) * dt; if (swimming && p.vy > 3.2) p.vy = 3.2; if (p.vy > 16) p.vy = 16;
     const px0 = p.x; p.x = clamp(p.x + p.vx * dt, 60, L.len - 60); p.y += p.vy * dt;
     for (const g of terr) if (p.x + 34 > g.x0 && p.x - 34 < g.x1) {        // the side of a raised block or the wall of a gap (next to a ramp the wall starts 40 px higher: her body reaches over the seam while her feet are still on the slope)
       const tol = terr.some(o => o.top1 !== undefined && (o.x1 === g.x0 || o.x0 === g.x1)) ? 40 : 12;

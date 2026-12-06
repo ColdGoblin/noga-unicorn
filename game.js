@@ -890,7 +890,7 @@ addB(13, 6600, 5400, B => {
 });
 addB(14, 6600, 5400, B => {
   B.rest(6850, ['pr_14']);
-  B.station(PZ('slight', 'mirror', 7900, 'nw3_mirror', 'pr_13', { sun: [-430, -170], mirrors: [[-230, -170], [-230, -400], [60, -400], [60, -210]], target: [310, -210], correct: [3, 3, 1, 1], start: [0, 1, 3, 0] }));
+  B.station(PZ('slight', 'mirror', 7900, 'nw3_mirror', 'pr_13', { sun: [-430, -170], mirrors: [[-230, -170], [-230, -400], [60, -400], [60, -170]], target: [310, -170], correct: [3, 3, 1, 1], start: [0, 1, 3, 0] }));
   B.station({ id: 'ssimon', kind: 'simon', x: 9050, hint: 'x_simon', say: ['pr_13'], gate: 9500 });
   B.station(PZ('swater', 'gates', 11000, 'nw2_gate', 'pr_13', { fountain: 0, open: [false, false, false, false, true] }));
   B.stars(9650, 10300, G - 260, 70, 6); B.stars(11700, 12200, G - 90, 40, 4);
@@ -902,7 +902,7 @@ LEVELS.forEach((lv, n) => {
   const taken = (lv.pops || []).concat(lv.haz || [], lv.gusts || []).map(o => o.x);
   const free = x => x > 600 && x < lv.friend.x - 450 && lv.terrain.some(t => t.top1 === undefined && t.top === G && t.x0 <= x - 220 && t.x1 >= x + 220)
     && !(lv.rest && Math.abs(x - lv.rest.x) < 300) && !taken.some(u => Math.abs(u - x) < 330)
-    && !(lv.stations || []).some(q => { if (['wind', 'gates', 'mirror'].includes(q.kind)) return x > q.x - 680 && x < q.x + 560; const xs = (q.pts || []).map(v => Array.isArray(v) ? v[0] : v).concat(q.zone || [], [q.x]); return x > Math.min(...xs) - 260 && x < Math.max(...xs) + 260; })
+    && !(lv.stations || []).some(q => { if (['wind', 'gates', 'mirror'].includes(q.kind)) return x > q.x - 680 && x < q.x + 560; const xs = (q.pts || []).map(v => Array.isArray(v) ? v[0] : v).concat(q.zone || [], [q.x]); const m = n === 14 && q.kind === 'simon' ? 430 : 260; return x > Math.min(...xs) - m && x < Math.max(...xs) + m; })
     && !(lv.plats || []).some(q => x > q.x - 150 && x < q.x + q.w + 150) && !['pads', 'meets', 'decos', 'items'].some(k => (lv[k] || []).some(q => Math.abs(q.x - x) < 170)) && !(lv.slide && x > lv.slide.a - 200 && x < lv.slide.b + 200) && !(lv.flyAt && Math.abs(lv.flyAt - x) < 300);
   const place = frac => { const c = lv.len * frac; for (let d = 0; d < 2000; d += 40) for (const x of [Math.round(c + d), Math.round(c - d)]) if (free(x)) { taken.push(x); return x; } return null; };
   lv.logs = [];

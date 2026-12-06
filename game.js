@@ -1306,8 +1306,9 @@ function mirrorBeam(st){
 }
 function puzzleTap(st, w){
   const k = st.kind, y = layOf(st), near = (d, r) => Math.hypot(w.x - (st.x + d[0]), w.y - (G + d[1])) < r;
-  if (near(GOBTN, 75)) { if (!st.run && !(st.lock > 0)) { st.run = 1; st.rt = 0; st.idle = 0; sfx.sup(); burst(st.x + GOBTN[0], G + GOBTN[1], 14, RB, 'star'); } else sfx.boing(); return true; }
-  if (st.lock > 0 || (st.run && !(k === 'wind' && y.storm === st.leg))) return w.x < st.x + 420;
+  if (near(GOBTN, 75)) { if (!st.run && !(st.lock > 0)) { st.run = 1; st.rt = 0; st.idle = 0; sfx.sup(); burst(st.x + GOBTN[0], G + GOBTN[1], 14, RB, 'star'); } else { sfx.boing(); burst(st.x + GOBTN[0], G + GOBTN[1], 8, ['#c8c8d8', '#fff'], 'dot'); } return true; }
+  if (k === 'wind' && st.run && y.storm !== st.leg) { const v = y.vanes.find(q => near(q, 70)); if (v) { sfx.boing(); burst(st.x + v[0], G + v[1], 8, ['#fff', '#cfe9ff'], 'dot'); return true; } }      // the boat is sailing: answer the tap at once
+  if (st.run && !(k === 'wind' && y.storm === st.leg)) { const pts = k === 'gates' ? y.segs.map((q, i) => gateMid(y, i)) : k === 'mirror' ? y.mirrors : []; const v = pts.find(q => near(q, 70)); if (v) { sfx.boing(); burst(st.x + v[0], G + v[1], 8, ['#fff', '#cfe9ff'], 'dot'); return true; } return w.x < st.x + 420; }
   if (k === 'wind') { for (let i = 0; i < y.vanes.length; i++) if (near(y.vanes[i], 70)) { st.idle = 0; const at = [st.x + y.vanes[i][0], G + y.vanes[i][1]];
       if (y.storm === i && st.leg <= i) { if (st.leg === i && st.vane[i] === y.correct[i]) { st.held = true; sfx.star(); burst(at[0], at[1], 16, RB, 'star'); progress(); } else sfx.boing(); return true; }
       st.vane[i] = (st.vane[i] + 1) % 4; sfx.pop(); burst(at[0], at[1], 8, ['#fff', '#cfe9ff'], 'dot'); progress(); return true; } }

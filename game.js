@@ -842,7 +842,7 @@ LEVELS.push(
   NWL('mirrorgarden', 18, 'bunicorn_pink', { holes: [[2000, 2300], [9000, 9320]], stars: [[400, 90, 4], [1950, 230, 5], [4250, 120, 5], [4900, 170, 5], [8950, 230, 5], [11500, 120, 6]], lv: {
     dark: { a: 3900, b: 5900 },
     stations: [PZ('mirrors', 'mirror', 3200, 'nw3_mirror', 'nw3_done'),
-      PZ('mirrors2', 'mirror', 7700, 'nw3_mirror', 'nw3_done', { sun: [-430, -170], mirrors: [[-230, -170], [-230, -400], [60, -400], [60, -210]], target: [310, -210], correct: [3, 3, 1, 1], start: [0, 3, 1, 0], bud: [-90, -400] }),
+      PZ('mirrors2', 'mirror', 7700, 'nw3_mirror', 'nw3_done', { sun: [-430, -170], mirrors: [[-230, -170], [-230, -400], [60, -400], [60, -170]], target: [310, -170], correct: [3, 3, 1, 1], start: [0, 3, 1, 0], bud: [-90, -400] }),
       PZ('mirrors3', 'mirror', 10750, 'r14_place', 'nw3_done', { empty: 1, start: [3, 0, 0] })],
     pops: [{ x: 850, kind: 'bud', gate: 1050 }, { x: 1850, kind: 'bud', plats: [cl(2070, 90), cl(2220, 130)] }, { x: 3850, kind: 'lantern', bag: 'lantern', gate: 3990 }, { x: 4650, kind: 'bud', gate: 4850 }, { x: 5450, kind: 'bud', gate: 5650 }, { x: 6850, kind: 'bud', gate: 7050 }, { x: 8850, kind: 'bud', plats: [cl(9090, 90), cl(9240, 130)] }, { x: 9850, kind: 'mirrorpick', bag: 'mirror', gate: 10050 }],
     haz: [{ x: 1380, kind: 'hog' }, { x: 2650, kind: 'hog', a: 90, sp: 0.022 }, { x: 4250, kind: 'hog' }, { x: 5100, kind: 'hog', a: 90, sp: 0.025 }, { x: 8450, kind: 'hog', a: 110, sp: 0.03 }, { x: 11550, kind: 'hog' }],

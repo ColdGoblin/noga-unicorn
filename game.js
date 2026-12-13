@@ -2249,13 +2249,31 @@ function draw(){
 }
 
 /* ---------- loop ---------- */
-let lastT = 0;
+/* safety net (13 Dec 2026): one failed frame must not leave the stage blank for good, and a failure is written on the screen so it can be photographed */
+let lastT = 0, frames = 0, errShown = false;
+function showError(msg){
+  if (errShown) return; errShown = true;
+  const d = document.createElement('div'); d.id = 'err'; d.dir = 'ltr';
+  d.style.cssText = 'position:fixed;left:8px;right:8px;top:30%;z-index:99;background:#fff;color:#b00020;font:14px/1.4 monospace;padding:10px;border-radius:10px;word-break:break-word';
+  d.textContent = 'Please send a screenshot: ' + msg + ' | pictures=' + Object.keys(IMG).length + ' canvas=' + cv.width + 'x' + cv.height + ' frames=' + frames + ' | ' + navigator.userAgent;
+  d.onclick = () => d.remove(); document.body.appendChild(d);
+}
+addEventListener('error', e => { if (e.message) showError(e.message + ' @' + String(e.filename || '').split('/').pop() + ':' + e.lineno); });
 function frame(now){
-  const dt = Math.min(2.5, (now - lastT) / 16.67 || 1); lastT = now;
-  if (mode === 'play') { update(dt); draw(); } else if (mode === 'finale' || (mode === 'end' && fx)) { finaleUpdate(dt); drawFinale(); } else if (mode === 'end' && L) draw();
   requestAnimationFrame(frame);
+  const dt = Math.min(2.5, (now - lastT) / 16.67 || 1); lastT = now; frames++;
+  try {
+    if (mode === 'play') { update(dt); draw(); } else if (mode === 'finale' || (mode === 'end' && fx)) { finaleUpdate(dt); drawFinale(); } else if (mode === 'end' && L) draw();
+  } catch (e) { showError(e.name + ': ' + e.message + ' ' + String(e.stack || '').slice(0, 200)); }
 }
 requestAnimationFrame(frame);
+/* 4 seconds into a stage the middle of the picture must not be empty; if it is, say so on screen */
+let playSecs = 0;
+setInterval(() => {
+  if (mode !== 'play' || document.hidden) { playSecs = 0; return; }
+  if (++playSecs !== 4) return;
+  try { if (ctx.getImageData(cv.width >> 1, cv.height >> 1, 1, 1).data[3] === 0) showError('the stage picture stayed empty'); } catch (e) { showError('canvas: ' + e.message); }
+}, 1000);
 
 
 /* ---------- the Love Party (after stage 11): every friend she met comes, they dance together under fireworks and hearts; tap the screen for a firework, the Dance button makes her dance ---------- */

@@ -41,6 +41,9 @@ function persist(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); 
 
 /* ---------- pictures (Ghost's art; the canvas drawings below are only the fallback if a file is missing) ---------- */
 const IMG = {};
+/* pictures that only one level needs are fetched when that level is first opened (13 Dec: the phone could not take everything at start) */
+const LAZY = {};
+function lazyArt(i, fn){ (LAZY[i] = LAZY[i] || []).push(fn); }
 function load(key, src, onload){ const im = new Image(); im.onload = () => { IMG[key] = im; if (onload) onload(); }; im.onerror = () => {}; im.src = src; }
 load('body', 'art/standin/uni_body2.png'); load('legA', 'art/standin/uni_legA.png'); load('legB', 'art/standin/uni_legB.png');
 /* 22 Nov 2026 (Keeper): two more stages (14 jungle hide and seek, 15 deep sea with Shoshi), ported by diff from the 21 Nov 15-stage review candidate onto the current build. Pictures are real files under art/new14-15/ (they were data URIs in the candidate). */
@@ -949,6 +952,7 @@ function paradeFor(i){
   return a.filter(k => !(LEVELS[i].without || []).includes(k));
 }
 function startLevel(i, party, resume){
+  (LAZY[i] || []).splice(0).forEach(fn => fn());
   li = i; L = LEVELS[i]; T = 0; mode = 'play'; fx = null;
   p = { x: 140, y: G, vx: 0, vy: 0, face: 1, on: true, run: 0, dance: 0, move: 0, wings: 0, bubble: 0, squash: 1 };
   items = L.items.map(o => ({ ...o, got: false, bob: rand(0, 6) }));

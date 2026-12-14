@@ -1566,7 +1566,7 @@ function update(dt){
     if (p.vy >= 0) {
       for (const g of terr) if (p.x > g.x0 - 10 && p.x < g.x1 + 10) { const gt = tAt(g, p.x), ramp = g.top1 !== undefined;
         if (py <= gt + (ramp ? 14 : 1) && (p.y >= gt || (ramp && wasOn && gt - p.y < 10))) { if (!landed || gt < landed.top) landed = { top: gt, dx: 0 }; } }
-      if (has('bridge')) for (const gp of L.gaps) if (p.x > gp.x - 10 && p.x < gp.x + gp.w + 10 && bridgeGap(gp)) { const by = bridgeY(gp, p.x); if (py <= by + 2 && p.y >= by) { if (!landed || by < landed.top) landed = { top: by, dx: 0 }; powerUsed('bridge'); } }
+      if (has('bridge')) for (const gp of (L.gaps || [])) if (p.x > gp.x - 10 && p.x < gp.x + gp.w + 10 && bridgeGap(gp)) { const by = bridgeY(gp, p.x); if (py <= by + 2 && p.y >= by) { if (!landed || by < landed.top) landed = { top: by, dx: 0 }; powerUsed('bridge'); } }
       for (const pl of plats) if (p.x > pl.x - 12 && p.x < pl.x + pl.w + 12 && py <= pl.top + 1 && p.y >= pl.top) { if (!landed || pl.top < landed.top) landed = pl; }
       for (const pd of (L.pads || [])) if (p.x > pd.x && p.x < pd.x + pd.w && py <= pd.top + 60 && p.y >= pd.top) {      // walking into the trampoline bounces her too, no jump needed
         p.y = pd.top; p.vy = pd.pw || -19; p.squash = 0.7; pd.sq = 14; sfx.boing(); said.pad = 1; if (pd.st) { const bs = sts.find(o => o.id === pd.st); if (bs && !bs.done) bounceCount(bs); } burst(p.x, pd.top, 10, ['#fff', '#ffe14d'], 'star'); landed = 'pad'; }
@@ -1574,7 +1574,7 @@ function update(dt){
     }
     if (p.on && !wasOn) { p.hop2 = 0; p.squash = 0.8; if (p.wings) { p.wings = 0; Voice.sayIfFree('pr_09'); } }
     if (p.y > G + 260) {      // fell in a gap: never a loss, just a ride back
-      if (!L.gaps.length) { p.y = G - 240; p.vy = 0; return; }
+      if (!(L.gaps || []).length) { p.y = G - 240; p.vy = 0; return; }
       const gs = L.gaps.slice().sort((a, b) => Math.abs(a.x + a.w / 2 - p.x) - Math.abs(b.x + b.w / 2 - p.x)), g = gs[0]; falls++;
       p.x = falls >= 2 ? g.x + g.w + 90 : g.x - 90; if (falls >= 2) falls = 0;
       p.y = G - 240; p.vy = 0; p.vx = 0; p.bubble = 160; Voice.say(Math.random() < 0.5 ? 'pr_10' : 'pr_11');

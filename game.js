@@ -869,7 +869,7 @@ function r14Level(lv, cfg, n){
   const stair = x => [{ x: x - 20, w: 130, top: G - 120, kind: 'cloud' }, { x: x + 130, w: 130, top: G - 225, kind: 'cloud' }];
   const pick = cfg.tool ? spot(0.09, 200) : null;
   if (pick !== null) { pops.push({ x: pick, kind: 'take', tool: cfg.tool, bag: cfg.tool, gate: pick + 190 }); cues.push({ x: pick - 450, say: [cfg.cue || 'r14_t_' + cfg.tool] }); }
-  [0.2, 0.68].forEach((f, i) => { const x = spot(f, 340); if (x === null) return; pops.push({ x, kind: cfg.use || 'use', tool: cfg.tool, gate: i && n ? undefined : x + 190, need: i && !n ? 'bag' : undefined, plats: stair(x + 40) }); secrets.push({ x: x + 235, y: G - 300 }); if (!i) cues.push({ x: x - 450, say: [cfg.use ? 'r14_' + cfg.use : 'r14_use'] }); });
+  [0.2, 0.68].forEach((f, i) => { const x = spot(f, 340); if (x === null) return; pops.push({ x, kind: cfg.use || 'use', tool: cfg.tool, gate: i ? undefined : x + 190, plats: stair(x + 40) }); secrets.push({ x: x + 235, y: G - 300 }); if (!i) cues.push({ x: x - 450, say: [cfg.use ? 'r14_' + cfg.use : 'r14_use'] }); });
   const flower = spot(0.56, 200); if (flower !== null) { pops.push({ x: flower, kind: 'magic', moon: cfg.moon }); cues.push({ x: flower - 450, say: ['r14_magic'] }); }
   if (cfg.haz) [0.33, 0.45, 0.8, 0.9].forEach((f, i) => { const x = spot(f, 220); if (x === null) return; haz.push({ x, kind: cfg.haz, a: i % 2 ? 70 : 0, sp: 0.025 }); if (haz.length === 1) cues.push({ x: x - 450, say: ['r14_haz'] }); });
   const last = spot(0.74, 120); if (last !== null) secrets.push({ x: last, y: G - 215 });
@@ -880,6 +880,11 @@ function r14Level(lv, cfg, n){
   lv.pops = pops; lv.haz = haz; lv.secrets = secrets.slice(0, 3); lv.cues = (lv.cues || []).concat(cues);
 }
 R14.forEach((cfg, n) => r14Level(LEVELS[n], cfg, n));
+/* stage 1 tool bag (14 Dec): the stage has no free ground for the usual two bell targets, so its bell was picked up near the end and never used.
+   The pickup moves by hand to the first third, and its old clear spot becomes the one target (need: 'bag'). Hazards and hidden foals stay where they were. */
+{ const lv = LEVELS[0], take = lv.pops.find(o => o.kind === 'take' && o.tool === 'bell'), old = take.x, cue = lv.cues.find(c => c.say[0] === 'r14_t_bell');
+  take.x = 3600; take.gate = 3750; cue.x = 3150;
+  lv.pops.push({ x: old, kind: 'use', tool: 'bell', gate: old + 190, need: 'bag' }); }
 /* stages 14 (jungle) and 15 (deep sea): 7,600 -> 13,000 with a flag, two puzzles, a memory game and their own mechanic (swinging branches over wide holes; currents and a long swim) */
 const mv = (x, h, a, b, kind) => ({ x, w: 130, top: G - h, kind, move: { a, b, sp: 0.018 } });
 addB(13, 6600, 5400, B => {

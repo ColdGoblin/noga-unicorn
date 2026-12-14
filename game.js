@@ -869,7 +869,7 @@ function r14Level(lv, cfg, n){
   const stair = x => [{ x: x - 20, w: 130, top: G - 120, kind: 'cloud' }, { x: x + 130, w: 130, top: G - 225, kind: 'cloud' }];
   const pick = cfg.tool ? spot(0.09, 200) : null;
   if (pick !== null) { pops.push({ x: pick, kind: 'take', tool: cfg.tool, bag: cfg.tool, gate: pick + 190 }); cues.push({ x: pick - 450, say: [cfg.cue || 'r14_t_' + cfg.tool] }); }
-  [0.2, 0.68].forEach((f, i) => { const x = spot(f, 340); if (x === null) return; pops.push({ x, kind: cfg.use || 'use', tool: cfg.tool, gate: i ? undefined : x + 190, plats: stair(x + 40) }); secrets.push({ x: x + 235, y: G - 300 }); if (!i) cues.push({ x: x - 450, say: [cfg.use ? 'r14_' + cfg.use : 'r14_use'] }); });
+  [0.2, 0.68].forEach((f, i) => { const x = spot(f, 340); if (x === null) return; pops.push({ x, kind: cfg.use || 'use', tool: cfg.tool, gate: i && n ? undefined : x + 190, need: i && !n ? 'bag' : undefined, plats: stair(x + 40) }); secrets.push({ x: x + 235, y: G - 300 }); if (!i) cues.push({ x: x - 450, say: [cfg.use ? 'r14_' + cfg.use : 'r14_use'] }); });
   const flower = spot(0.56, 200); if (flower !== null) { pops.push({ x: flower, kind: 'magic', moon: cfg.moon }); cues.push({ x: flower - 450, say: ['r14_magic'] }); }
   if (cfg.haz) [0.33, 0.45, 0.8, 0.9].forEach((f, i) => { const x = spot(f, 220); if (x === null) return; haz.push({ x, kind: cfg.haz, a: i % 2 ? 70 : 0, sp: 0.025 }); if (haz.length === 1) cues.push({ x: x - 450, say: ['r14_haz'] }); });
   const last = spot(0.74, 120); if (last !== null) secrets.push({ x: last, y: G - 215 });
@@ -938,7 +938,20 @@ const putFirst = st => { const k = st.opts ? pocket.findIndex(o => o.to === st.i
 const pocketGroups = () => { const grp = []; pocket.forEach(it => { const g0 = grp.find(q => pocketKey(q.it) === pocketKey(it)); if (g0) g0.n++; else grp.push({ it, n: 1 }); }); return grp; };
 const cookStation = it => sts.find(s => !s.done && COOK_PUT[s.kind] && s.id === it.to && Math.abs(p.x - s.x) < 800);
 function bake(st){ st.ready = false; st.armed = 110; st.rdy = 0; sfx.pop(); burst(st.x, G - 140, 14, ['#ffd84d', '#ff9f43', '#fff'], 'star'); Voice.say(st.bakeSay || 'x_oven'); }
-function tapPocket(sx, sy){      // the bag at the top left: tap a picture to put that thing into the place it belongs to (when she is near it)
+/* stage 1 tool bag: the bell goes into a bag at the pickup; the later bell target (need: 'bag') wants a tap on the bag first. Nothing new is saved: it all comes from the pops, so half-saves work. */
+function bagPop(){ return pops.some(q => q.kind === 'take' && q.tool === 'bell' && q.used) ? pops.find(q => q.need === 'bag' && !q.used) : null; }
+function bagAt(){ return [(bonus.length ? 220 : 18) + 44, 142]; }
+function openBag(o){ if (o.out) return; o.out = true; sfx.pick(); Voice.say('r14_use'); }
+function tapBag(sx, sy){ const o = p && bagPop(); if (!o) return false; const [x, y] = bagAt(); if (Math.hypot(sx - x, sy - y) > 56) return false; openBag(o); return true; }
+function drawBag(){
+  const o = bagPop(); if (!o) return; const [x, y] = bagAt();
+  circ(x, y, 42, 'rgba(255,255,255,.88)');
+  ctx.fillStyle = '#b0409a'; ctx.font = '48px "Comic Sans MS", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('\u{1F392}', x, y + 4);
+  ctx.save(); if (o.out) ctx.translate(p.x - camX + 46, p.y - camY - 112); else ctx.translate(x + 24, y - 18); ctx.scale(0.65, 0.65); drawTool('bell', 0, 0); ctx.restore();
+  if (!o.out && o.wait > 360) { ctx.strokeStyle = '#ffcf1f'; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(x, y, 52 + Math.sin(T * 0.2) * 7, 0, 7); ctx.stroke(); }
+}
+function tapPocket(sx, sy){
+  if (tapBag(sx, sy)) return true;      // the bag at the top left: tap a picture to put that thing into the place it belongs to (when she is near it)
   if (!L.carry || !p) return false; const x0 = bonus.length ? 220 : 18, y0 = 98, grp = pocketGroups();
   for (let i = 0; i < grp.length; i++) if (Math.hypot(sx - (x0 + 78 + i * 56), sy - (y0 + 27)) < 34) { const st = cookStation(grp[i].it); if (st) { const k = pocket.findIndex(o => o.to === st.id && pocketKey(o) === pocketKey(grp[i].it)); if (k >= 0) { cookPut(st, k); return true; } } }
   return false; }
@@ -1385,7 +1398,7 @@ const POP_Y = { bud: 90, lever: 90, lantern: 110, mirrorpick: 110, take: 110, us
 function popUse(o){ o.used = true; addPlats(o); if (o.kind === 'magic') { magicT = 1200; moonMagic = !!o.moon; sfx.sup(); for (let i = 0; i < 12; i++) bonus.push({ x: o.x + 120 + i * 75, y: Math.round(G - 250 - Math.sin(i * 0.9) * 90), got: false, sky: 1 }); } sfx.star(); burst(o.x, G - POP_Y[o.kind], 22, RB, 'star'); progress();
   if (o.bag) { save.bag = save.bag || []; if (!save.bag.includes(o.bag)) { save.bag.push(o.bag); persist(); } } }
 function worldTap(w){
-  for (const o of pops) if (!o.used && Math.abs(w.x - o.x) < 95 && Math.abs(w.y - (G - POP_Y[o.kind])) < 110 && Math.abs(p.x - o.x) < 700) { popUse(o); return true; }
+  for (const o of pops) if (!o.used && Math.abs(w.x - o.x) < 95 && Math.abs(w.y - (G - POP_Y[o.kind])) < 110 && Math.abs(p.x - o.x) < 700) { if (o.need && !o.out) { sfx.boing(); return true; } popUse(o); return true; }
   for (const g of gusts) if (Math.abs(w.x - (g.x - 20)) < 90 && w.y > G - 340 && w.y < G - 80 && Math.abs(p.x - g.x) < 800) { g.dir = -g.dir; sfx.pop(); burst(g.x - 20, G - 200, 14, ['#fff', '#cfe9ff'], 'dot'); progress(); return true; }
   return false;
 }
@@ -1411,9 +1424,10 @@ function helpPuzzle(st, dt){
   else if (st.ht > 600) { st.ht = 0; st.run = 1; st.rt = 0; helpSparkle(st.x + GOBTN[0], G + GOBTN[1]); }       // everything is set and she still has not pressed GO
 }
 function helpUpdate(dt){
-  pops.forEach(o => { if (o.used || !o.gate || p.x < o.x - 300 || p.x > o.gate + 20) return; o.wait = (o.wait || 0) + dt;
-    if (o.wait > 360 && !o.said) { o.said = 1; Voice.say(o.kind === 'take' ? (o.tool === 'lantern' ? 'r14_lantern' : 'r14_t_' + o.tool) : o.kind === 'use' ? 'r14_use' : o.kind === 'mirrorpick' ? 'r14_mirror' : 'r14_' + o.kind); }
-    if (o.wait > 1500) popUse(o); });
+  pops.forEach(o => { if (o.need && !o.used && !o.told && p.x > o.x - 450) { o.told = 1; Voice.say(o.out ? 'r14_use' : 'r14_bag'); }
+    if (o.used || !o.gate || p.x < o.x - 300 || p.x > o.gate + 20) return; o.wait = (o.wait || 0) + dt;
+    if (o.wait > 360 && !o.said) { o.said = 1; Voice.say(o.need && !o.out ? 'r14_bag' : o.kind === 'take' ? (o.tool === 'lantern' ? 'r14_lantern' : 'r14_t_' + o.tool) : o.kind === 'use' ? 'r14_use' : o.kind === 'mirrorpick' ? 'r14_mirror' : 'r14_' + o.kind); }
+    if (o.wait > 1500) { if (o.need) openBag(o); popUse(o); } });
   gusts.forEach(q => { if (q.dir > 0 || p.x < q.x - 200 || p.x > q.x + q.w) return; q.wait = (q.wait || 0) + dt;
     if (q.wait > 360 && !q.said) { q.said = 1; Voice.say('r14_gust'); } if (q.wait > 900) { q.dir = 1; helpSparkle(q.x - 20, G - 200); } });
   sts.forEach(st => { if (st.done) return;
@@ -2156,6 +2170,7 @@ function drawStations(){
   });
 }
 function drawPocket(){
+  drawBag();
   if (!L.carry) return; const x0 = bonus.length ? 220 : 18, y0 = bonus.length ? 98 : 98, w = 56 + 4 * 56;
   rr(x0, y0, w, 54, 27, 'rgba(255,255,255,.78)');
   for (let i = 0; i < 4; i++) circ(x0 + 78 + i * 56, y0 + 27, 22, 'rgba(176,64,154,.14)');

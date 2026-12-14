@@ -1,0 +1,9 @@
+/* Keeper 14 Dec (local overhaul): logs to jump over in the stages that had none, and a longer second lantern round. Nothing here touches the save. */
+(() => {
+  [0, 18, 20].forEach(n => { const lv = LEVELS[n]; if (!lv || (lv.logs && lv.logs.length)) return;
+    const near = (x, list, d) => (list || []).some(q => Math.abs((q.x !== undefined ? q.x : q) - x) < d);
+    const free = x => x > 700 && x < lv.friend.x - 500 && lv.terrain.some(t => t.top1 === undefined && t.top === G && t.x0 <= x - 220 && t.x1 >= x + 220)
+      && !near(x, lv.stations, n ? 700 : 450) && !['pops', 'haz', 'gusts', 'pads', 'meets', 'items'].some(k => near(x, lv[k], 220)) && !(lv.plats || []).some(q => x > q.x - 160 && x < q.x + q.w + 160);
+    lv.logs = [];
+    (n === 0 ? [0.3] : [0.3, 0.65]).forEach(f => { for (let d = 0; d < 3000; d += 40) { const x = [Math.round(lv.len * f) + d, Math.round(lv.len * f) - d].find(v => free(v) && !near(v, lv.logs, 600)); if (x !== undefined) { lv.logs.push({ x }); break; } } }); });
+})();

@@ -965,7 +965,7 @@ function startLevel(i, party, resume){
     if (k === 'count') { st.n = 0; st.need = st.pts.length; st.wob = st.pts.map(() => 0); }
     else if (k === 'rain') { st.n = 0; st.drops = []; st.sp = 40; }
     else if (k === 'seek') { st.n = 0; st.need = st.pts.length; st.rev = st.pts.map(() => 0); }
-    else if (k === 'simon') { st.seq = [0, 1, 2, 3].sort(() => Math.random() - 0.5).slice(0, 3); st.phase = 'wait'; st.k = 0; st.t2 = 0; st.lit = [0, 0, 0, 0]; st.on = [false, false, false, false]; st.stand = 0; st.ign = -2; st.prev = -1; st.idle = 0; st.shake = 0; }
+    else if (k === 'simon') { st.seq = [0, 1, 2, 3].sort(() => Math.random() - 0.5).slice(0, st.id === 'lights2' || st.id === 'lanterns2' ? 4 : 3); st.phase = 'wait'; st.k = 0; st.t2 = 0; st.lit = [0, 0, 0, 0]; st.on = [false, false, false, false]; st.stand = 0; st.ign = -2; st.prev = -1; st.idle = 0; st.shake = 0; }
     else if (k === 'wind') { st.run = 0; st.rt = 0; st.lock = 0; const y = layOf(st); st.vane = y.correct.map(() => 0); st.leg = 0; st.bx = y.route[0][0]; st.by = y.route[0][1]; st.idle = 0; st.sp = []; st.held = false; st.spin = 0; }
     else if (k === 'gates') { st.run = 0; st.rt = 0; st.lock = 0; const y = layOf(st); st.open = y.open.slice(); st.wet = y.segs.map(() => 0); st.pf = y.pools.map(() => 0); st.idle = 0; st.clock = 0; }
     else if (k === 'mirror') { st.run = 0; st.rt = 0; st.lock = 0; const y = layOf(st); st.ang = y.start.slice(); st.da = y.start.slice(); st.hit = 0; st.idle = 0; st.go = 0; st.placed = y.empty === undefined; }

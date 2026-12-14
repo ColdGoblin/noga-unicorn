@@ -1,6 +1,6 @@
-/* Keeper 14 Dec (local overhaul): logs to jump over in the stages that had none, and a longer second lantern round. Nothing here touches the save. */
+/* Keeper 14 Dec: logs to jump over in the stages that had none, and longer hide-and-seek rounds. Nothing here touches the save. */
 (() => {
-  if (LEVELS[0] && !(LEVELS[0].logs || []).length) LEVELS[0].logs = [{ x: 5800 }];      // first stage: one log on flat ground, between the meet at 5100 and the station at 6330
+  if (LEVELS[0] && !(LEVELS[0].logs || []).length) LEVELS[0].logs = [{ x: 5920 }];      // first stage: one log on flat ground, past the spot where she resumes from the flag (5800) and before the count station
   [18, 20].forEach(n => { const lv = LEVELS[n]; if (!lv || (lv.logs && lv.logs.length)) return;
     const near = (x, list, d) => (list || []).some(q => Math.abs((q.x !== undefined ? q.x : q) - x) < d);
     const free = x => x > 700 && x < lv.friend.x - 500 && lv.terrain.some(t => t.top1 === undefined && t.top === G && t.x0 <= x - 220 && t.x1 >= x + 220)

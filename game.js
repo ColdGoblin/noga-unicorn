@@ -21,7 +21,13 @@ const RB = ['#ff5f7e', '#ffa64d', '#ffe14d', '#6fdc8c', '#5fb8ff', '#b98cff'];
 
 /* ---------- save ---------- */
 const SAVE_KEY = 'nogaUnicorn2';       // new key = everybody starts from zero (progress reset, 14 Nov)
-/* backup for the 2 Dec one-time reset. It must stay FIRST, before any reset step (the 21 Nov one clears progress too), so the copy holds the save as it was. */
+/* third one-time reset, 15 Dec 2026 (owner request): everything starts from the beginning, including the add-on levels, the bag, the bouquet, the crown and the friends. Language and music stay.
+   Each old save is copied to '<key>.before20261215' and is removed only after its copy was written. It runs before anything reads a save.
+   UNDO (only if the owner asks): ship a one-time block with a new flag that copies every '<key>.before20261215' back to '<key>' at this spot. */
+try { if (!localStorage.getItem('nogaReset20261215')) {
+  ['nogaUnicorn2', 'nogaFlowers', 'nogaFlowersBouquet', 'nogaFairyQueenV1', 'nogaFairySpoolBonusV1', 'nogaMaccabees'].forEach(k => { const old = localStorage.getItem(k); if (old !== null) { localStorage.setItem(k + '.before20261215', old); localStorage.removeItem(k); } });
+  localStorage.setItem('nogaReset20261215', '1'); } } catch (e) {}
+/* backup for the 2 Dec one-time reset. It must stay FIRST of the older steps, before any reset step (the 21 Nov one clears progress too), so the copy holds the save as it was. */
 const RESET_FLAG2 = 'nogaReset20261202';
 let backedUp = false;
 try { if (!localStorage.getItem(RESET_FLAG2)) { const old = localStorage.getItem(SAVE_KEY); if (old !== null) localStorage.setItem(SAVE_KEY + '.before20261202', old); backedUp = true; } } catch (e) {}

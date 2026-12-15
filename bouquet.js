@@ -36,6 +36,7 @@
   function advance(t) { step++; idle = 0; help = 0; held = null; progress(); sfx.sup(); burst(QUEEN, G - 300, 24, RB, 'star'); tell(t); }
   function tapQueen(n) {
     idle = 0;
+    if (step === 0 || step === 2) window.levelSay && levelSay((step === 0 ? SEEDS : MIXERS)[n][2]);      // says the seed or colour name
     if (step === 0) {
       if (n === 0) advance('החמנית גדלה עד למעלה! עכשיו צריך יום');
       else tell(n === 1 ? 'הנופר מנסה לטפס ומחליק. ננסה אחר?' : 'אפצ׳י! הסביון עף לבד. ננסה אחר?');

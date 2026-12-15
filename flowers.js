@@ -79,6 +79,7 @@
     if (!choosing(q)) return false;
     const i = SEEDS.findIndex((s, n) => Math.hypot(w.x - camX - btnX(n), w.y - camY - BTN.y) < BTN.r);
     if (i < 0) return false;
+    window.levelSay && levelSay(SEEDS[i].name);      // says the seed's name (w_chamanit, w_nufar, w_savyon)
     plant(q, SEEDS[i].k);
     return true;
   }

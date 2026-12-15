@@ -64,7 +64,19 @@
     mac_dreidel: 'סובבי את הסביבון עד שתצא האות שבבועה',
     mac_menorah: 'הדליקי ארבעה נרות, מימין לשמאל',
     mac_great: 'מזגי את השמן מהתיק, ואז הדליקי את כל שמונת הנרות',
-    mac_miracle: 'נס גדול היה פה! חג חנוכה שמח!'
+    mac_miracle: 'נס גדול היה פה! חג חנוכה שמח!',
+    /* 15 Dec 2026: eleven Maccabees lines that had no recording (clips voice/he/mac_*.mp3, texts verbatim from maccabees.js) */
+    mac_oiljar_bag: 'כד השמן נכנס לתיק!',
+    mac_chest_donut: 'בתיבה הזאת יש רק סופגנייה. ננסה אחרת?',
+    mac_shield_bag: 'קיבלת מגן של מכבים! הוא בתיק',
+    mac_shield_smallest: 'מחפשים את הקטן ביותר שעוד לא נבחר',
+    mac_dreidel_win: 'יצאה ה! הסביבון בתיק',
+    mac_dreidel_retry_pe: 'יצאה פ. עוד סיבוב!',
+    mac_dreidel_retry_nun: 'יצאה נ. עוד סיבוב!',
+    mac_oil_poured: 'השמן בפנים! עכשיו הנרות',
+    mac_oil_first: 'קודם שמן: לחצי על הכד שבתיק',
+    mac_four_lights: 'איזה אור יפה!',
+    mac_candles_order: 'מתחילים מימין, אחד אחרי השני'
   };
   Object.assign(window.LINES_HE, lines);
   const norm = s => String(s).replace(/[^\u05D0-\u05EA0-9]/g, '');

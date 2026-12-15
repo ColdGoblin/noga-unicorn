@@ -31,6 +31,7 @@
   function tapFlower(k) {
     if (oops > 0) return;
     idle = 0; help = 0; sfx.sup();
+    window.levelSay && levelSay(FLOWER.find(f => f.k === k).name);      // says the flower's colour (w_adom, w_tzahov, w_kachol)
     if (!held) { held = k; tell('זמזום לקח טיפה. עוד פרח!'); return; }
     if (held === k) { tell('אותו צבע! זמזום רוצה פרח אחר'); return; }
     const made = WANTS.find(w => w.mix.includes(held) && w.mix.includes(k));

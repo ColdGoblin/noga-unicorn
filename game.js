@@ -27,6 +27,14 @@ const SAVE_KEY = 'nogaUnicorn2';       // new key = everybody starts from zero (
 try { if (!localStorage.getItem('nogaReset20261215')) {
   ['nogaUnicorn2', 'nogaFlowers', 'nogaFlowersBouquet', 'nogaFairyQueenV1', 'nogaFairySpoolBonusV1', 'nogaMaccabees'].forEach(k => { const old = localStorage.getItem(k); if (old !== null) { localStorage.setItem(k + '.before20261215', old); localStorage.removeItem(k); } });
   localStorage.setItem('nogaReset20261215', '1'); } } catch (e) {}
+/* fourth one-time reset, 16 Dec 2026: applies even where the 15 Dec marker is set. Preferences and all earlier backups stay.
+   Order matters: copy every key to '<key>.before20261216', then set the marker, then remove. A failed write removes nothing and leaves no marker.
+   UNDO (only if the owner asks): a one-time block with a new flag that copies every '<key>.before20261216' back to '<key>' at this spot. */
+try { if (!localStorage.getItem('nogaReset20261216')) {
+  const held = ['nogaUnicorn2', 'nogaFlowers', 'nogaFlowersBouquet', 'nogaFairyQueenV1', 'nogaFairySpoolBonusV1', 'nogaMaccabees'].filter(k => localStorage.getItem(k) !== null);
+  held.forEach(k => localStorage.setItem(k + '.before20261216', localStorage.getItem(k)));
+  localStorage.setItem('nogaReset20261216', '1');
+  held.forEach(k => localStorage.removeItem(k)); } } catch (e) {}
 /* backup for the 2 Dec one-time reset. It must stay FIRST of the older steps, before any reset step (the 21 Nov one clears progress too), so the copy holds the save as it was. */
 const RESET_FLAG2 = 'nogaReset20261202';
 let backedUp = false;
@@ -1458,7 +1466,7 @@ function worldUpdate(dt){
   helpUpdate(dt);
   if (p.inv > 0) p.inv -= dt;
   (L.logs || []).forEach(l => { if (l.off || p.fly > 0 || p.bubble > 0 || p.y <= G - 66) return; const side = gateFrom <= l.x - 55 ? -1 : gateFrom >= l.x + 55 ? 1 : 0;      // a log: she has to jump over it
-    if (side && (p.x - (l.x + side * 55)) * side < 0) { p.x = l.x + side * 55; p.vx = 0; if (!(l.told > T)) { l.told = T + 300; l.n = (l.n || 0) + 1; sfx.boing(); glow('bj'); if (l.n > 1) Voice.say('r14_log'); if (l.n >= 4) { l.off = true; helpSparkle(l.x, G - 40); glow(null); } } } });
+    if (side && (p.x - (l.x + side * 55)) * side < 0) { p.x = l.x + side * 55; p.vx = 0; if (!(l.told > T)) { l.told = T + 300; l.n = (l.n || 0) + 1; sfx.boing(); glow('bj'); if (l.n > 1) Voice.say('r14_log'); } } });
   if (magicT > 0) { magicT -= dt; if (Math.random() < 0.4) burst(p.x + rand(-30, 30), p.y - rand(0, 90), 1, RB, 'star'); }
   secretsHere.forEach((q, i) => { if (q.got) return; const d = Math.hypot(q.x - p.x, q.y - (p.y - 62));
     if (d < 330 && T > (q.next || 0)) { q.next = T + 110; tone(1050, 0.12, 'sine', 0.07, 1400); }      // it chimes when she is near

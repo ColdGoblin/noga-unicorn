@@ -118,7 +118,7 @@ const sfx = {
 };
 /* recorded music: music/stage1.mp3 ... stage10.mp3 and title.mp3 loop quietly under the voice (the little synth tune is gone: it was the annoying beeping) */
 let musicOn = true; try { musicOn = localStorage.getItem('nogaMusic') !== '0'; } catch (e) {}
-const MUSIC_ALIAS = { stage13: 'stage12' };      // stand-ins if a track is missing (every stage 1-12, the title and the finale have their own now)
+const MUSIC_ALIAS = { stage13: 'stage12', stage14: 'stage3', stage15: 'stage9', stage19: 'stage2', stage20: 'stage11', stage21: 'stage6' };      // stand-ins for stages with no track of their own (an alias must not be a prefix of its stage name, see onerror)
 const Song = {
   a: null, name: '',
   play(name){ if (this.name === name) return; this.stop(); this.name = name;

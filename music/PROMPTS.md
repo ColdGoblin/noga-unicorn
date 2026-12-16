@@ -22,3 +22,13 @@ Each prompt begins "Create a music track:" and ends "instrumental children's gam
 |---|---|
 | stage11.mp3 | Excited party preparation in a castle garden, bouncy pizzicato strings, glockenspiel, soft claps, light and happy, gentle so the voice stays clear |
 | finale.mp3 | A joyful love-party dance for a little princess and all her friends, warm bells, handclaps, bouncy bass, sparkly synth, builds like fireworks, then ends warmly; about 90 seconds |
+
+## 16 Dec 2026 - stages that had no track (owner's Gemini, chat "Playful Jungle Adventure")
+Each prompt began "Create a music track:" (or "a new, different music track:") and ended "gentle so a talking voice stays clear, instrumental children's game music, no vocals, loopable". Nobody had listened to them when they were added.
+| File | Gemini title | Mood asked for |
+|---|---|---|
+| stage14.mp3 | Sunbeams on the Trail | Playful jungle adventure, marimba, soft bongos, bird-like flute |
+| stage15.mp3 | Where the Ocean Sleeps | Calm underwater swim, harp ripples, bubbly bells, warm pads |
+| stage19.mp3 | Where Flowers Dance | Sunny flower land, ukulele, glockenspiel, clarinet |
+| stage20.mp3 | The Velvet Garden Gate | Fairy queen palace waltz, celesta, harp, soft strings |
+| stage21.mp3 | Dancing by the Eight Candles | Warm Hanukkah lights, klezmer clarinet, hand drum, bells |

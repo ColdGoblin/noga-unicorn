@@ -1452,7 +1452,7 @@ function worldUpdate(dt){
   helpUpdate(dt);
   if (p.inv > 0) p.inv -= dt;
   (L.logs || []).forEach(l => { if (l.off || p.fly > 0 || p.bubble > 0 || p.y <= G - 66) return; const side = gateFrom <= l.x - 55 ? -1 : gateFrom >= l.x + 55 ? 1 : 0;      // a log: she has to jump over it
-    if (side && (p.x - (l.x + side * 55)) * side < 0) { p.x = l.x + side * 55; p.vx = 0; if (!(l.told > T)) { l.told = T + 300; l.n = (l.n || 0) + 1; sfx.boing(); glow('bj'); if (l.n > 1) Voice.say('r14_log'); if (l.n >= 4) { l.off = true; helpSparkle(l.x, G - 40); glow(null); } } } });
+    if (side && (p.x - (l.x + side * 55)) * side < 0) { p.x = l.x + side * 55; p.vx = 0; if (!(l.told > T)) { l.told = T + 300; l.n = (l.n || 0) + 1; sfx.boing(); glow('bj'); if (l.n > 1) Voice.say('r14_log'); } } });
   if (magicT > 0) { magicT -= dt; if (Math.random() < 0.4) burst(p.x + rand(-30, 30), p.y - rand(0, 90), 1, RB, 'star'); }
   secretsHere.forEach((q, i) => { if (q.got) return; const d = Math.hypot(q.x - p.x, q.y - (p.y - 62));
     if (d < 330 && T > (q.next || 0)) { q.next = T + 110; tone(1050, 0.12, 'sine', 0.07, 1400); }      // it chimes when she is near

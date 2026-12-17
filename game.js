@@ -8,7 +8,7 @@ const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const VH = 720, G = 560;            // virtual height, ground line
 let VW = 1280, S = 1;
 function resize(){
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const dpr = Math.min(2, window.devicePixelRatio || 1, Math.max(1, 900 / Math.max(1, innerHeight)));      // 17 Dec: large tablets painted up to 4 times more dots than they needed
   cv.width = Math.max(1, innerWidth * dpr); cv.height = Math.max(1, innerHeight * dpr);
   S = cv.height / VH; VW = cv.width / S;
   document.getElementById('rotate').classList.toggle('hide', innerWidth >= innerHeight);
@@ -62,7 +62,16 @@ function load(key, src, onload){ const im = new Image(); im.onload = () => { IMG
 load('body', 'art/standin/uni_body2.png'); load('legA', 'art/standin/uni_legA.png'); load('legB', 'art/standin/uni_legB.png');
 /* 22 Nov 2026 (Keeper): two more stages (14 jungle hide and seek, 15 deep sea with Shoshi), ported by diff from the 21 Nov 15-stage review candidate onto the current build. Pictures are real files under art/new14-15/ (they were data URIs in the candidate). */
 const NEWART = { shoshi: 'art/new14-15/shoshi.webp', parrot: 'art/new14-15/parrot.webp', tiger: 'art/new14-15/tiger.webp', frog: 'art/new14-15/frog.webp', jumbo: 'art/new14-15/jumbo.webp', bgj: 'art/new14-15/bgj.jpg', bgd: 'art/new14-15/bgd.jpg' };
-load('bg_jungle', NEWART.bgj); load('bg_deepsea', NEWART.bgd);
+/* 17 Dec 2026 (Keeper): a background is one of the biggest pictures (about 17 MB once opened) and there are twenty of them. Holding them all made phones very slow in some stages, so only the one on screen is kept. */
+const BG_SRC = { jungle: NEWART.bgj, deepsea: NEWART.bgd, party: 'art/bg/bg_party.jpg', party_fallback: 'art/bg/bg_castle.jpg', finale: 'art/bg/bg_finale.jpg' };
+['garden', 'rainbow', 'forest', 'sky', 'farm', 'shabbat', 'night', 'castle', 'oasis', 'moon', 'bouncy', 'candy', 'cloudboat', 'watergates', 'mirrorgarden'].forEach(k => { BG_SRC[k] = 'art/bg/bg_' + k + '.jpg'; });
+let bgWanted = [], bgLoading = {};
+function useBg(...names){
+  bgWanted = names;
+  for (const n in BG_SRC) if (!names.includes(n)) delete IMG['bg_' + n];
+  names.forEach(n => { if (!BG_SRC[n] || IMG['bg_' + n] || bgLoading[n]) return; const im = new Image(); bgLoading[n] = im;
+    im.onload = () => { delete bgLoading[n]; if (bgWanted.includes(n)) IMG['bg_' + n] = im; }; im.onerror = () => { delete bgLoading[n]; }; im.src = BG_SRC[n]; });
+}
 ['shoshi_happy', 'shoshi_sad'].forEach(k => load(k, NEWART.shoshi)); ['jumbo_happy', 'jumbo_sad'].forEach(k => load(k, NEWART.jumbo));
 ['parrot', 'tiger', 'frog'].forEach(k => load('peek_' + k, NEWART[k]));
 load('map10', 'art/ui/map10.jpg', refreshMapArtwork);
@@ -78,10 +87,7 @@ load('donkeyFull','art/hero/donkey_full.png'); load('donkeyHappy', 'art/hero/don
 ['feather', 'petal', 'star', 'bigbubble', 'bubble_red', 'bubble_blue', 'bubble_green', 'bubble_yellow', 'steam', 'plank', 'carrot', 'ribbon', 'spark', 'flower_1', 'flower_2', 'flower_3', 'flower_4', 'flower_5', 'water_drop', 'flour', 'eggs', 'honey', 'teacup', 'carrot_bunch', 'gift_plate', 'challah', 'candles', 'gem', 'moonstar', 'numbubble', 'chick', 'shootingstar', 'wheat', 'milk', 'loaf'].forEach(k => load('item_' + k, 'art/items/item_' + k + '.png'));
 ['stone', 'rock', 'mushroom', 'stump', 'branch', 'cloud', 'oven', 'oven_lit', 'bowl', 'bowl_dough', 'candle_unlit', 'candle_lit', 'nest', 'tree_roots', 'teapot', 'mud', 'haybale', 'gate', 'plank_bridge', 'trampoline', 'trampoline_squash', 'cotton_candy_platform', 'shadow_stage', 'party_firework', 'table', 'well', 'well_full', 'sandmound', 'palm', 'windswirl', 'lantern_red', 'lantern_blue', 'lantern_green', 'lantern_yellow', 'lantern_red_lit', 'lantern_blue_lit', 'lantern_green_lit', 'lantern_yellow_lit'].forEach(k => load('prop_' + k, 'art/props/prop_' + k + '.png'));
 ['apple', 'ball', 'leaf'].forEach(k => load('riddle_' + k, 'art/items/riddle_' + k + '.png'));
-['garden', 'rainbow', 'forest', 'sky', 'farm', 'shabbat', 'night', 'castle', 'oasis', 'moon', 'bouncy', 'candy'].forEach(k => load('bg_' + k, 'art/bg/bg_' + k + '.jpg'));
-['cloudboat', 'watergates', 'mirrorgarden'].forEach(k => load('bg_' + k, 'art/bg/bg_' + k + '.jpg'));      // 1 Dec 2026 (Keeper): private stages 16-18, Ghost art in art/new16-18/
 ['vane', 'cloudboat', 'watergate-open', 'watergate-closed', 'pool', 'mirror', 'garden-gate-open', 'garden-gate-closed'].forEach(k => load('nw_' + k.replace(/-/g, '_'), 'art/new16-18/' + k + '.png'));
-load('bg_party', 'art/bg/bg_party.jpg'); load('bg_party_fallback', 'art/bg/bg_castle.jpg'); load('bg_finale', 'art/bg/bg_finale.jpg');
 ['firework_pink', 'firework_gold', 'firework_blue', 'heart_pink', 'heart_red', 'heart_gold', 'confetti', 'bunting', 'dancefloor', 'discoball'].forEach(k => load('prop_' + k, 'art/props/prop_' + k + '.png'));       // stage 11 (the party) uses the castle backdrop until there is a picture of its own
 ['vegetable_bed', 'mill', 'farmtable', 'slide', 'slide_end', 'bush_a', 'bush_b', 'bush_c', 'thought'].forEach(k => load('prop_' + k, 'art/props/prop_' + k + '.png'));      // round 7: farm bread, rainbow slide, forest hiding bushes, wish bubble
 ['pitzi', 'shluli', 'luna', 'koko', 'anana', 'bilam'].forEach(k => load('peek_' + k, 'art/friends/peek_' + k + '.png'));
@@ -986,6 +992,7 @@ function paradeFor(i){
 function startLevel(i, party, resume){
   (LAZY[i] || []).splice(0).forEach(fn => fn());
   li = i; L = LEVELS[i]; T = 0; mode = 'play'; fx = null;
+  useBg(...(L.name === 'party' ? ['party', 'party_fallback'] : [L.name]));
   p = { x: 140, y: G, vx: 0, vy: 0, face: 1, on: true, run: 0, dance: 0, move: 0, wings: 0, bubble: 0, squash: 1 };
   items = L.items.map(o => ({ ...o, got: false, bob: rand(0, 6) }));
   pocket = []; sts = (L.stations || []).map(o => ({ ...o, have: 0, done: false, t: 0, cd: 0, armed: 0 }));
@@ -2299,9 +2306,11 @@ function showError(msg){
 addEventListener('error', e => { if (e.message) showError(e.message + ' @' + String(e.filename || '').split('/').pop() + ':' + e.lineno); });
 function frame(now){
   requestAnimationFrame(frame);
-  const dt = Math.min(2.5, (now - lastT) / 16.67 || 1); lastT = now; frames++;
+  const due = Math.min(6, (now - lastT) / 16.67 || 1), steps = Math.max(1, Math.ceil(due / 1.3)), dt = due / steps; lastT = now; frames++;      // 17 Dec: up to 6 frames' worth of time (10 pictures a second) is caught up; before, anything under 24 a second ran in slow motion
   try {
-    if (mode === 'play') { update(dt); draw(); } else if (mode === 'finale' || (mode === 'end' && fx)) { finaleUpdate(dt); drawFinale(); } else if (mode === 'end' && L) draw();
+    if (mode === 'play') { for (let i = 0; i < steps && mode === 'play'; i++) update(dt); draw(); }
+    else if (mode === 'finale' || (mode === 'end' && fx)) { for (let i = 0; i < steps; i++) finaleUpdate(dt); drawFinale(); }
+    else if (mode === 'end' && L) draw();
   } catch (e) { showError(e.name + ': ' + e.message + ' ' + String(e.stack || '').slice(0, 200)); }
 }
 requestAnimationFrame(frame);
@@ -2321,6 +2330,7 @@ function heartPath(x, y, r){ ctx.beginPath(); ctx.moveTo(x, y + r * 0.9); ctx.be
 function guestList(){ const a = []; LEVELS.forEach(lv => lv.joins.concat([lv.friend.kind]).forEach(k => { if (k !== 'tree' && !a.includes(k)) a.push(k); })); ['shluli', 'grandpa'].forEach(k => { if (!a.includes(k)) a.push(k); }); return a; }
 function startFinale(){
   mode = 'finale'; showButtons(); glow(null); Voice.hush(); Song.play('finale'); fx = { t: 0, fw: [], say: {}, last: 0 };
+  useBg('finale', ...(L ? [L.name] : []));
   camX = Math.max(0, L.len - VW); camY = 0; const cx = camX + VW / 2;
   const kinds = guestList(); fx.g = kinds.map((k, i) => { const back = i % 2 === 0, row = kinds.filter((o, j) => j % 2 === i % 2), j = row.indexOf(k), f = (j + 0.5) / row.length;
     const q = back ? 0.82 : 0.74, tx = camX + VW * (f < 0.5 ? 0.05 + 0.9 * f * q : 0.95 - 0.9 * (1 - f) * q);

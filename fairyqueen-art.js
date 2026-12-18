@@ -6,7 +6,7 @@
     moonFairy: 'friends/fairy_moon.png',
     leafFairy: 'friends/fairy_leaf.png',
     roots: 'props/fq_root_tunnel.png',
-    leaf: 'items/riddle_leaf.png',
+    leaf: 'fairyqueen/hiding_leaf.webp',
     star: 'items/item_star.png',
     hand: 'ui/icon_tap.png',
     butterfly: 'fairyqueen/butterfly.png',
@@ -115,7 +115,7 @@
     if (state.motion?.q.id === 'free') {
       const k = state.motion.elapsed / state.motion.duration;
       const q = state.motion.q;
-      sprite('moonFairy', q.x + 60 + k * 155, G - 207 - Math.sin(k * Math.PI / 2) * 108, 160);
+      sprite('moonFairy', q.x + 60 + k * 155, G - 218 - Math.sin(k * Math.PI / 2) * 108, 160);
       sprite('leaf', q.x - 65 * k, q.y + 110 * k, q.size * (1 - k * .5));
     }
     ctx.restore();
@@ -155,7 +155,7 @@
         ctx.globalAlpha = 1;
       }
     }
-    if (q?.id === 'free') sprite('moonFairy', q.x + 60, G - 207, 160);
+    if (q?.id === 'free') sprite('moonFairy', q.x + 60, G - 218, 160);
     if (q && q.id !== 'roots' && q.id !== 'star') sprite(q.art, q.x, q.y, q.size, 0, glow);
     if (q && hand && level.visible(q)) sprite('hand', q.x + 12, q.y + 76, 89);
     ctx.restore();

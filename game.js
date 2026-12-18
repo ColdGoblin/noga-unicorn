@@ -104,9 +104,9 @@ stageSprites(15, { windFlag: 'storybook/pennant.webp', windDock: 'storybook/dock
 stageSprites(16, { spring: 'storybook/spring.webp' });
 [4, 13, 16].forEach(index => stageSprites(index, { hazardFrog: NEWART.frog.slice(4) }));
 stageSprites(17, { paintedSun: 'flowers/sun_button.png', mirrorStand: 'storybook/flower-step.webp' });
-const GROUND_ART = ['grass', 'sky', 'grass', 'sky', 'grass', 'sand',
+const GROUND_ART = ['grass', 'violet', 'grass', 'violet', 'grass', 'sand',
   'night', 'grass', 'sand', 'violet', 'grass', 'frosting', 'frosting', 'grass', 'sand',
-  'sky', 'grass', 'grass'];
+  'violet', 'grass', 'grass'];
 GROUND_ART.forEach((key, index) => lazyArt(index, () => {
   if (!IMG['ground_' + key]) load('ground_' + key, 'art/storybook/ground-' + key + '.webp');
 }));
@@ -2365,7 +2365,7 @@ function drawChips(){
     if (st.kind === 'seek') {
       if (st.what === 'peek') spriteAt(IMG.prop_bush_a, 0, 0, 99);
       else drawItem(st.what, 0, 0, null, 0);
-    } else if (st.kind === 'rain') drawItem(st.skin === 'choc' ? 'chocstar' : 'shootingstar', 0, 0, null, 0); else if (st.kind === 'machine') drawItem('candy', 0, 0, '1', 0); else if (st.kind === 'count') drawItem('numbubble', 0, 0, null, 0); else if (st.kind === 'bounce') drawItem('star', 0, 0, null, 0); else { spriteAt(IMG.storybook_lute, 0, 0, 105); }
+    } else if (st.kind === 'rain') drawItem(st.skin === 'choc' ? 'chocstar' : 'shootingstar', 0, 0, null, 0); else if (st.kind === 'machine') drawItem('candy', 0, 0, '1', 0); else if (st.kind === 'count') spriteAt(IMG.item_numbubble, 0, 0, 94); else if (st.kind === 'bounce') drawItem('star', 0, 0, null, 0); else { spriteAt(IMG.storybook_lute, 0, 0, 105); }
           ctx.restore();
     }
     cx += width + 8;

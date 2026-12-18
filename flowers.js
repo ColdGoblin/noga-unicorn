@@ -37,10 +37,16 @@
     const im = new Image(); im.onload = () => { ART[n] = im; }; const go = () => { im.src = 'art/flowers/' + n + '.png'; }; if (n === 'seed_pouch') go(); else lazyArt(IDX, go);
   });
 
+  stageSprites(IDX, {
+    flowerWall: 'storybook/wall.webp',
+    flowerRavine: 'storybook/ravine.webp',
+    flowerStream: 'fairyqueen/stream.png',
+    flowerStep: 'storybook/flower-step.webp'
+  });
   const SEEDS = [
-    { k: 'sunflower', name: 'חמנית', icon: '🌻', art: 'seed_sunflower' },
-    { k: 'lily', name: 'נופר', icon: '🪷', art: 'seed_lily' },
-    { k: 'puff', name: 'סביון', icon: '🌬️', art: 'seed_puff' }
+    { k: 'sunflower', name: 'חמנית', art: 'seed_sunflower' },
+    { k: 'lily', name: 'נופר', art: 'seed_lily' },
+    { k: 'puff', name: 'סביון', art: 'seed_puff' }
   ];
   /* obstacle: which seeds work, how high the road must go, and what each wrong seed does */
   const PATCHES = [
@@ -122,11 +128,11 @@
 
   function obstacle(q, X, g) {
     if (q.ob === 'wall' || q.ob === 'ledge') {
-      const h = q.peak - 12; ctx.fillStyle = '#9b8f86'; ctx.fillRect(X + 130, g - h, 140, h);
-      ctx.fillStyle = '#b9ada2'; for (let y = g - h + 8; y < g - 12; y += 30) ctx.fillRect(X + 138, y, 124, 12);
+      const h = q.peak - 12;
+      if (IMG.flowerWall) ctx.drawImage(IMG.flowerWall, X + 130, g - h, 140, h);
     } else {
-      ctx.fillStyle = q.ob === 'stream' ? '#3f9be0' : '#2b1c33'; ctx.fillRect(X + 40, g, 320, 90);
-      if (q.ob === 'stream') for (let i = 0; i < 4; i++) oval(X + 80 + i * 75, g + 16 + 5 * Math.sin(T * 0.08 + i), 26, 4, '#bfe6ff');
+      const image = q.ob === 'stream' ? IMG.flowerStream : IMG.flowerRavine;
+      if (image) ctx.drawImage(image, X + 10, g - 19, 380, 126);
     }
   }
 
@@ -145,8 +151,7 @@
     for (let d = FROM + 30; d < FROM + (TO - FROM) * grow; d += 52) {
       const h = roadHeight(q, q.x + d), x = X + d, y = g - h + 8;
       if (q.seed === 'sunflower') {
-        ctx.fillStyle = '#3f9a45'; ctx.fillRect(x - 4, y, 8, g - y);
-        oval(x, y + 4, 36, 11, '#52b34e');
+        if (IMG.flowerStep) ctx.drawImage(IMG.flowerStep, x - 38, y, 76, Math.max(17, g - y));
       } else {
         pic('lily_bridge', x, y + 6, 80, 30, () => { oval(x, y + 6, 40, 13, '#2f9e6a'); if ((d / 52 | 0) % 3 === 0) disc(x, y - 2, 9, '#ff9fd0'); });
       }
@@ -161,10 +166,11 @@
     const size = Math.min(1, t / 30) * (1 - back);
     ctx.save();
     ctx.translate(sx + (VW - 60 - sx) * back, sy + (150 - sy) * back); ctx.rotate(wave); ctx.scale(size + 0.15, size + 0.15);
-    if (k === 'sunflower') flower(0, 0, 130, '#ffc414');
-    else if (k === 'lily') { oval(0, -30, 70, 28, '#2f9e6a'); disc(0, -48, 22, '#ff9fd0'); word('👋', 62, -62, 46); }
-    else for (let i = 0; i < 12; i++) disc(Math.cos(i * 0.524) * 44, -70 + Math.sin(i * 0.524) * 44, 13, '#fff');
-    word('👀', 0, k === 'sunflower' ? -130 : -50, 30);
+    if (k === 'sunflower') spriteAt(ART.sunflower, 0, -68, 123, 144);
+    else if (k === 'lily') {
+      spriteAt(ART.lily_bridge, 0, -32, 142, 65);
+      spriteAt(IMG.icon_tap, 60, -62, 63);
+    } else spriteAt(ART.puff_float, 0, -65, 125, 146);
     ctx.restore();
     if (t < 130) word(k === 'puff' ? 'אפצ׳י!' : 'אופס!', sx, sy - 190 - 6 * Math.sin(t * 0.2), 36);
   }
@@ -174,20 +180,12 @@
       const x = btnX(i), y = BTN.y;
       /* after two silly tries, or a long wait, the seed that fits glows */
       if ((q.fails >= 2 || idle > 900) && q.fits.includes(s.k)) disc(x, y, BTN.r + 14 + 6 * Math.sin(T * 0.12), 'rgba(255,230,90,0.75)');
-      disc(x, y, BTN.r, '#fff6dc'); disc(x, y, BTN.r - 7, ['#ffe27a', '#a8e8c0', '#cfe6ff'][i]);
-      pic(s.art, x, y - 10, 90, 90, () => word(s.icon, x, y - 12, 56));
+      spriteAt(ART[s.art], x, y - 9, 117);
       word(s.name, x, y + 43, 24);
     });
   }
 
   function drawWorld() {
-    const woke = Q.some(q => q.done);
-    /* stand-in flower bed: pale (asleep) before the first planting, in colour after it */
-    const colours = woke ? ['#ff5fa8', '#ff9a30', '#9a6bff', '#4fb4ff'] : ['#d8cfd6', '#d6d3c8', '#cfd0da', '#cbd6da'];
-    for (let x = 250; x < L.len; x += 330) {
-      if (PATCHES.some(d => x > d.x - 320 && x < d.x + 520)) continue;
-      const X = x - camX; if (X > -80 && X < VW + 80) flower(X, G - camY, 55 + (x % 7) * 7, colours[(x / 330 | 0) % 4]);
-    }
     const g = G - camY;
     Q.forEach(q => {
       const X = q.x - camX, x = X + SOIL[0], y = G - SOIL[1] - camY;
@@ -196,7 +194,7 @@
       pic('soil', x, y + 25, 160, 50, () => oval(x, y + 28, 75, 22, '#7a4a24'));
       if (q.done && q.seed) road(q, X, g);
       else if (q.gag) gag(q, X, g);
-      else word('🌱', x, y - 10, 52);
+      else spriteAt(IMG.prop_sprout_1, x, y - 14, 68);
     });
   }
 
@@ -247,14 +245,16 @@
       drawWorld();
       const q = current();
       if (choosing(q)) buttons(q);
-      if (noteT > 0 && note) word(note, VW / 2, 90, 32);
+
     } else planted.forEach(f => flower(f.x - camX, f.y - camY, 90 * f.grow, f.c));
-    if (has('seedpouch')) pic('seed_pouch', VW - 60, 150, 56, 56, () => word('👝', VW - 60, 150, 44));
+    if (has('seedpouch')) spriteAt(ART.seed_pouch, VW - 60, 150, 66);
     ctx.restore();
   };
 
   window.FLOWERS = {
     index: IDX, puzzles: () => Q, SOIL, planted: () => planted,
+    say: tell,
+    paintMessage() { if (noteT > 0 && note) word(note, VW / 2, 85, 32); },
     button: k => ({ x: camX + btnX(SEEDS.findIndex(s => s.k === k)), y: camY + BTN.y }),
     pouch: () => ({ x: camX + VW - 60, y: camY + 150 })
   };

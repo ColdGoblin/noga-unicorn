@@ -64,7 +64,7 @@ load('body', 'art/standin/uni_body2.png'); load('legA', 'art/standin/uni_legA.pn
 const NEWART = { shoshi: 'art/new14-15/shoshi.webp', parrot: 'art/new14-15/parrot.webp', tiger: 'art/new14-15/tiger.webp', frog: 'art/new14-15/frog.webp', jumbo: 'art/new14-15/jumbo.webp', bgj: 'art/new14-15/bgj.jpg', bgd: 'art/new14-15/bgd.jpg' };
 /* 17 Dec 2026 (Keeper): a background is one of the biggest pictures (about 17 MB once opened) and there are twenty of them. Holding them all made phones very slow in some stages, so only the one on screen is kept. */
 const BG_SRC = { jungle: NEWART.bgj, deepsea: NEWART.bgd, party: 'art/bg/bg_party.jpg', party_fallback: 'art/bg/bg_castle.jpg', finale: 'art/bg/bg_finale.jpg' };
-['garden', 'rainbow', 'forest', 'sky', 'farm', 'shabbat', 'night', 'castle', 'oasis', 'moon', 'bouncy', 'candy', 'cloudboat', 'watergates', 'mirrorgarden'].forEach(k => { BG_SRC[k] = 'art/bg/bg_' + k + '.jpg'; });
+['garden', 'rainbow', 'forest', 'sky', 'farm', 'shabbat', 'night', 'castle', 'oasis', 'moon', 'bouncy', 'candy', 'cloudboat', 'watergates', 'mirrorgarden', 'flowers', 'maccabees'].forEach(k => { BG_SRC[k] = 'art/bg/bg_' + k + '.jpg'; });
 let bgWanted = [], bgLoading = {};
 function useBg(...names){
   bgWanted = names;
@@ -72,8 +72,11 @@ function useBg(...names){
   names.forEach(n => { if (!BG_SRC[n] || IMG['bg_' + n] || bgLoading[n]) return; const im = new Image(); bgLoading[n] = im;
     im.onload = () => { delete bgLoading[n]; if (bgWanted.includes(n)) IMG['bg_' + n] = im; }; im.onerror = () => { delete bgLoading[n]; }; im.src = BG_SRC[n]; });
 }
-['shoshi_happy', 'shoshi_sad'].forEach(k => load(k, NEWART.shoshi)); ['jumbo_happy', 'jumbo_sad'].forEach(k => load(k, NEWART.jumbo));
-['parrot', 'tiger', 'frog'].forEach(k => load('peek_' + k, NEWART[k]));
+lazyArt(13, () => {
+  ['jumbo_happy', 'jumbo_sad'].forEach(k => load(k, NEWART.jumbo));
+  ['parrot', 'tiger', 'frog'].forEach(k => load('peek_' + k, NEWART[k]));
+});
+lazyArt(14, () => ['shoshi_happy', 'shoshi_sad'].forEach(k => load(k, NEWART.shoshi)));
 load('map10', 'art/ui/map10.jpg', refreshMapArtwork);
 load('map11', 'art/ui/map11.jpg', refreshMapArtwork);
 load('map12', 'art/ui/map12.jpg', refreshMapArtwork);
@@ -87,7 +90,32 @@ load('donkeyFull','art/hero/donkey_full.png'); load('donkeyHappy', 'art/hero/don
 ['feather', 'petal', 'star', 'bigbubble', 'bubble_red', 'bubble_blue', 'bubble_green', 'bubble_yellow', 'steam', 'plank', 'carrot', 'ribbon', 'spark', 'flower_1', 'flower_2', 'flower_3', 'flower_4', 'flower_5', 'water_drop', 'flour', 'eggs', 'honey', 'teacup', 'carrot_bunch', 'gift_plate', 'challah', 'candles', 'gem', 'moonstar', 'numbubble', 'chick', 'shootingstar', 'wheat', 'milk', 'loaf'].forEach(k => load('item_' + k, 'art/items/item_' + k + '.png'));
 ['stone', 'rock', 'mushroom', 'stump', 'branch', 'cloud', 'oven', 'oven_lit', 'bowl', 'bowl_dough', 'candle_unlit', 'candle_lit', 'nest', 'tree_roots', 'teapot', 'mud', 'haybale', 'gate', 'plank_bridge', 'trampoline', 'trampoline_squash', 'cotton_candy_platform', 'shadow_stage', 'party_firework', 'table', 'well', 'well_full', 'sandmound', 'palm', 'windswirl', 'lantern_red', 'lantern_blue', 'lantern_green', 'lantern_yellow', 'lantern_red_lit', 'lantern_blue_lit', 'lantern_green_lit', 'lantern_yellow_lit'].forEach(k => load('prop_' + k, 'art/props/prop_' + k + '.png'));
 ['apple', 'ball', 'leaf'].forEach(k => load('riddle_' + k, 'art/items/riddle_' + k + '.png'));
-['vane', 'cloudboat', 'watergate-open', 'watergate-closed', 'pool', 'mirror', 'garden-gate-open', 'garden-gate-closed'].forEach(k => load('nw_' + k.replace(/-/g, '_'), 'art/new16-18/' + k + '.png'));
+[
+  ['vane', 'cloudboat'],
+  ['watergate-open', 'watergate-closed', 'pool', 'channel-straight'],
+  ['mirror', 'garden-gate-open', 'garden-gate-closed']
+].forEach((keys, index) => lazyArt(15 + index, () => keys.forEach(k => load('nw_' + k.replace(/-/g, '_'), 'art/new16-18/' + k + '.png'))));
+function stageSprites(index, files) {
+  lazyArt(index, () => Object.entries(files).forEach(([key, path]) => load(key, 'art/' + path)));
+}
+['lute', 'satchel', 'bud', 'trail-leaf', 'glow'].forEach(key => load('storybook_' + key, 'art/storybook/' + key + '.webp'));
+load('ui_check', 'art/ui/ui_check.png');
+stageSprites(15, { windFlag: 'storybook/pennant.webp', windDock: 'storybook/dock.webp' });
+stageSprites(16, { spring: 'storybook/spring.webp' });
+[4, 13, 16].forEach(index => stageSprites(index, { hazardFrog: NEWART.frog.slice(4) }));
+stageSprites(17, { paintedSun: 'flowers/sun_button.png', mirrorStand: 'storybook/flower-step.webp' });
+const GROUND_ART = ['grass', 'sky', 'grass', 'sky', 'grass', 'sand',
+  'night', 'grass', 'sand', 'violet', 'grass', 'frosting', 'frosting', 'grass', 'sand',
+  'sky', 'grass', 'grass'];
+GROUND_ART.forEach((key, index) => lazyArt(index, () => {
+  if (!IMG['ground_' + key]) load('ground_' + key, 'art/storybook/ground-' + key + '.webp');
+}));
+function spriteAt(image, x, y, width, height = width) {
+  if (!image || width <= 0 || height <= 0) return;
+  const scale = Math.min(width / image.width, height / image.height);
+  const w = image.width * scale, h = image.height * scale;
+  ctx.drawImage(image, x - w / 2, y - h / 2, w, h);
+}
 ['firework_pink', 'firework_gold', 'firework_blue', 'heart_pink', 'heart_red', 'heart_gold', 'confetti', 'bunting', 'dancefloor', 'discoball'].forEach(k => load('prop_' + k, 'art/props/prop_' + k + '.png'));       // stage 11 (the party) uses the castle backdrop until there is a picture of its own
 ['vegetable_bed', 'mill', 'farmtable', 'slide', 'slide_end', 'bush_a', 'bush_b', 'bush_c', 'thought'].forEach(k => load('prop_' + k, 'art/props/prop_' + k + '.png'));      // round 7: farm bread, rainbow slide, forest hiding bushes, wish bubble
 ['pitzi', 'shluli', 'luna', 'koko', 'anana', 'bilam'].forEach(k => load('peek_' + k, 'art/friends/peek_' + k + '.png'));
@@ -243,8 +271,8 @@ let langHold = null, langDone = false;
 $('snd').addEventListener('pointerdown', () => { langDone = false; clearTimeout(langHold); langHold = setTimeout(() => { langDone = true;
   LANG = LANG === 'he' ? 'en' : 'he'; try { localStorage.setItem('nogaLang', LANG); } catch (e) {} applyLang(); Voice.hush(); Voice.init(); Voice.say('ex_01'); }, 1500); });
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('snd').addEventListener(ev, () => clearTimeout(langHold)));
-$('snd').addEventListener('click', () => { if (langDone) { langDone = false; return; } soundOn = !soundOn; $('snd').innerHTML = soundOn ? '&#128266;' : '&#128263;'; if (!soundOn) Voice.hush(); });
-function setMus(){ $('mus').innerHTML = musicOn ? '&#127925;' : '&#127925;<i></i>'; $('mus').classList.toggle('off', !musicOn); }
+$('snd').addEventListener('click', () => { if (langDone) { langDone = false; return; } soundOn = !soundOn; $('snd').classList.toggle('off', !soundOn); $('snd').setAttribute('aria-pressed', String(soundOn)); if (!soundOn) Voice.hush(); });
+function setMus(){ $('mus').classList.toggle('off', !musicOn); $('mus').setAttribute('aria-pressed', String(musicOn)); }
 $('mus').addEventListener('click', () => { musicOn = !musicOn; try { localStorage.setItem('nogaMusic', musicOn ? '1' : '0'); } catch (e) {} setMus(); Song.tick(); });
 setMus();
 function glow(which){ ['bl', 'br', 'bj', 'bd'].forEach(b => $(b).classList.toggle('glow', b === which)); }
@@ -970,8 +998,7 @@ function openBag(o){ if (o.out) return; o.out = true; sfx.pick(); Voice.say('r14
 function tapBag(sx, sy){ const o = p && bagPop(); if (!o) return false; const [x, y] = bagAt(); if (Math.hypot(sx - x, sy - y) > 56) return false; openBag(o); return true; }
 function drawBag(){
   const o = bagPop(); if (!o) return; const [x, y] = bagAt();
-  circ(x, y, 42, 'rgba(255,255,255,.88)');
-  ctx.fillStyle = '#b0409a'; ctx.font = '48px "Comic Sans MS", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('\u{1F392}', x, y + 4);
+  spriteAt(IMG.storybook_satchel, x, y, 92);
   ctx.save(); if (o.out) ctx.translate(p.x - camX + 46, p.y - camY - 112); else ctx.translate(x + 24, y - 18); ctx.scale(0.65, 0.65); drawTool('bell', 0, 0); ctx.restore();
   if (!o.out && o.wait > 360) { ctx.strokeStyle = '#ffcf1f'; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(x, y, 52 + Math.sin(T * 0.2) * 7, 0, 7); ctx.stroke(); }
 }
@@ -990,8 +1017,15 @@ function paradeFor(i){
   return a.filter(k => !(LEVELS[i].without || []).includes(k));
 }
 function startLevel(i, party, resume){
+  (party || paradeFor(i)).filter(k => k === 'jumbo' || k === 'shoshi').forEach(k => {
+    ['_happy', '_sad'].forEach(pose => { if (!IMG[k + pose]) load(k + pose, NEWART[k]); });
+  });
   (LAZY[i] || []).splice(0).forEach(fn => fn());
   li = i; L = LEVELS[i]; T = 0; mode = 'play'; fx = null;
+  if (L.gaps?.length) {
+    if (!IMG.groundStream) load('groundStream', 'art/fairyqueen/stream.png');
+    if (!IMG.groundRavine) load('groundRavine', 'art/storybook/ravine.webp');
+  }
   useBg(...(L.name === 'party' ? ['party', 'party_fallback'] : [L.name]));
   p = { x: 140, y: G, vx: 0, vy: 0, face: 1, on: true, run: 0, dance: 0, move: 0, wings: 0, bubble: 0, squash: 1 };
   items = L.items.map(o => ({ ...o, got: false, bob: rand(0, 6) }));
@@ -1374,29 +1408,43 @@ function drawPuzzle(st){
   const k = st.kind, X = st.x, Y = G, y = layOf(st);
   if (k === 'wind') {
     const WP = y.route, WV = y.vanes, END = WP[WP.length - 1];
-    rr(X + END[0] - 70, Y + END[1] + 70, 140, 22, 8, '#a8744a'); rr(X + END[0] + 44, Y + END[1] - 10, 8, 82, 3, '#7a4f2c');      // dock and flag at the harbour
-    ctx.fillStyle = '#ff5f7e'; ctx.beginPath(); ctx.moveTo(X + END[0] + 52, Y + END[1] - 10); ctx.lineTo(X + END[0] + 92, Y + END[1] + 6); ctx.lineTo(X + END[0] + 52, Y + END[1] + 22); ctx.fill();
+    spriteAt(IMG.windDock, X + END[0], Y + END[1] + 78, 160, 62);
+    spriteAt(IMG.windFlag, X + END[0] + 62, Y + END[1] + 31, 85, 94);
     for (let i = 0; i < WV.length; i++) { const vx = X + WV[i][0], vy = Y + WV[i][1], d = DIRS[st.vane[i]], act = i === st.leg && !st.done;
       if (y.storm === i && !st.done && st.leg <= i) { const sx = vx + Math.sin(T * 0.1) * 8; if (!art('storm', sx, vy - 110, 160)) { [[-34, 0, 30], [0, -14, 38], [36, 0, 30]].forEach(q => circ(sx + q[0], vy - 150 + q[1], q[2], '#8a86b8')); circ(sx - 12, vy - 156, 5, '#fff'); circ(sx + 14, vy - 156, 5, '#fff'); } if (st.leg === i && st.vane[i] === y.correct[i] && !st.held) { ctx.strokeStyle = '#6fdc8c'; ctx.lineWidth = 12; ctx.beginPath(); ctx.arc(vx, vy + 4, 84, 0, 7); ctx.stroke(); } }
-      ell(vx, vy + 54, 78, 22, 'rgba(255,255,255,.9)'); ell(vx - 40, vy + 44, 40, 20, 'rgba(255,255,255,.9)'); ell(vx + 42, vy + 46, 40, 18, 'rgba(255,255,255,.9)');
+      spriteAt(IMG.prop_cloud, vx, vy + 49, 172, 68);
       if (act) { ctx.strokeStyle = 'rgba(255,240,120,.95)'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(vx, vy + 4, 72 + Math.sin(T * 0.3) * 6, 0, 7); ctx.stroke(); }
       const im = IMG.nw_vane; if (im) { ctx.save(); ctx.translate(vx, vy + 4); if (d[0] < 0) ctx.scale(-1, 1); ctx.drawImage(im, -64, -64, 128, 128); ctx.restore(); } else circ(vx, vy, 30, '#ffa64d');
-      ctx.save(); ctx.translate(vx, vy - 92); ctx.rotate(Math.atan2(d[1], d[0])); ctx.fillStyle = '#5fb8ff'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(30, 0); ctx.lineTo(4, -24); ctx.lineTo(4, -9); ctx.lineTo(-30, -9); ctx.lineTo(-30, 9); ctx.lineTo(4, 9); ctx.lineTo(4, 24); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }      // the big arrow says where the wind blows
+      ctx.save(); ctx.translate(vx, vy - 92); ctx.rotate(Math.atan2(d[1], d[0]));
+      spriteAt(IMG['storybook_trail-leaf'], 0, 0, 85, 56); ctx.restore();
+    }
     const cur = DIRS[st.vane[Math.min(st.leg, WV.length - 1)]]; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
     st.sp.forEach(q => { ctx.globalAlpha = (1 - q.l / 60) * 0.8; ctx.beginPath(); ctx.moveTo(X + q.x, Y + q.y); ctx.lineTo(X + q.x + cur[0] * 70, Y + q.y + cur[1] * 70); ctx.stroke(); }); ctx.globalAlpha = 1;
-    const bx = X + st.bx, by = Y + st.by + Math.sin(T * 0.06) * 6, im = IMG.nw_cloudboat; ell(bx, by + 56, 84, 14, 'rgba(255,255,255,.55)');
+    const bx = X + st.bx, by = Y + st.by + Math.sin(T * 0.06) * 6, im = IMG.nw_cloudboat;
     if (im) pic(im, bx, by + 64, 190); else rr(bx - 70, by, 140, 54, 14, '#a8744a');
   } else if (k === 'gates') {
     const GN = y.nodes, GSEG = y.segs;
-    const seg = (i, f) => { const a = GN[GSEG[i][0]], b = GN[GSEG[i][1]]; ctx.lineCap = 'round';
-      ctx.strokeStyle = '#8d8aa8'; ctx.lineWidth = 36; ctx.beginPath(); ctx.moveTo(X + a[0], Y + a[1]); ctx.lineTo(X + b[0], Y + b[1]); ctx.stroke();
-      ctx.strokeStyle = '#d9d2c4'; ctx.lineWidth = 26; ctx.beginPath(); ctx.moveTo(X + a[0], Y + a[1]); ctx.lineTo(X + b[0], Y + b[1]); ctx.stroke();
-      if (f > 0.01) { const ex = X + a[0] + (b[0] - a[0]) * f, ey = Y + a[1] + (b[1] - a[1]) * f;
-        ctx.strokeStyle = '#5fc9e8'; ctx.lineWidth = 24; ctx.beginPath(); ctx.moveTo(X + a[0], Y + a[1]); ctx.lineTo(ex, ey); ctx.stroke();
-        ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 4; ctx.setLineDash([14, 22]); ctx.lineDashOffset = -T * 1.4; ctx.beginPath(); ctx.moveTo(X + a[0], Y + a[1]); ctx.lineTo(ex, ey); ctx.stroke(); ctx.setLineDash([]); } };
+    const seg = (i, f) => {
+      const a = GN[GSEG[i][0]], b = GN[GSEG[i][1]], run = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      ctx.save();
+      ctx.translate(X + a[0], Y + a[1]);
+      ctx.rotate(Math.atan2(b[1] - a[1], b[0] - a[0]));
+      const im = IMG.nw_channel_straight;
+      if (im) ctx.drawImage(im, -12, -24, run + 24, 45);
+      if (f > .01) {
+        const water = ctx.createLinearGradient(0, -16, 0, 14);
+        water.addColorStop(0, 'rgba(228,255,255,.7)');
+        water.addColorStop(.34, 'rgba(95,211,227,.8)');
+        water.addColorStop(1, 'rgba(73,155,196,.3)');
+        rr(-2, -16, run * f + 2, 28, 13, water);
+        const pulse = (T * 2.6 + i * 29) % Math.max(1, run * f);
+        ell(pulse, -7, 10, 2.5, 'rgba(244,255,255,.72)');
+      }
+      ctx.restore();
+    };
     for (let i = 0; i < GSEG.length; i++) seg(i, st.wet[i]);
     if (y.leak !== undefined) { const d = GN[GSEG[y.leak][1]]; if (!art('leak', X + d[0], Y + d[1] + 30, 108)) { ell(X + d[0], Y + d[1], 40, 22, '#3a2f4a'); ctx.strokeStyle = '#ff6b6b'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(X + d[0] - 16, Y + d[1] - 14); ctx.lineTo(X + d[0] + 16, Y + d[1] + 14); ctx.moveTo(X + d[0] + 16, Y + d[1] - 14); ctx.lineTo(X + d[0] - 16, Y + d[1] + 14); ctx.stroke(); } }      // the broken pipe: water must not go there
-    circ(X + GN.S[0] - 30, Y + GN.S[1], 38, '#5fc9e8'); circ(X + GN.S[0] - 30, Y + GN.S[1], 20, 'rgba(255,255,255,.55)');      // the spring
+    spriteAt(IMG.spring, X + GN.S[0] - 30, Y + GN.S[1], 103, 92);
     y.pools.forEach((pl, j) => { const pim = IMG.nw_pool; if (pim) pic(pim, X + pl.at[0], Y + pl.at[1] + 60, y.pools.length > 1 ? 160 : 200); else ell(X + pl.at[0], Y + pl.at[1], 110, 70, '#5fc9e8');
       if (st.pf[j] > 0.01) { ctx.globalAlpha = st.pf[j] * 0.7; ell(X + pl.at[0], Y + pl.at[1] - 2, 70, 38, '#9fe8ff'); ctx.globalAlpha = 1; } });
     for (let i = 0; i < GSEG.length; i++) { const m = gateMid(y, i), mx = X + m[0], my = Y + m[1], im = st.open[i] ? IMG.nw_watergate_open : IMG.nw_watergate_closed;
@@ -1405,14 +1453,32 @@ function drawPuzzle(st){
       if (y.fountain === i && !st.done) { if (fountUp(st)) { if (!art('fountain', mx, my + 55, 0, 215)) for (let j = 0; j < 14; j++) circ(mx + Math.sin(T * 0.2 + j * 2) * (10 + j * 2), my + 40 - j * 11, 17 - j * 0.6, 'rgba(160,230,255,.85)'); } else { ctx.strokeStyle = '#6fdc8c'; ctx.lineWidth = 11; ctx.beginPath(); ctx.arc(mx, my, 62, 0, 7); ctx.stroke(); } } }
   } else if (k === 'mirror') {
     const b = mirrorBeam(st); ctx.lineCap = 'round'; const MS = y.sun, MM = y.mirrors, MG = y.target, MCORR = y.correct;
-    circ(X + MS[0], Y + MS[1], 46, '#ffe14d'); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + T * 0.01; ctx.strokeStyle = '#ffd84d'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(X + MS[0] + Math.cos(a) * 56, Y + MS[1] + Math.sin(a) * 56); ctx.lineTo(X + MS[0] + Math.cos(a) * 76, Y + MS[1] + Math.sin(a) * 76); ctx.stroke(); }
-    ctx.globalAlpha = 0.9; (st.run || st.done ? b.segs : b.segs.slice(0, 1)).forEach(s => { ctx.strokeStyle = '#ffd84d'; ctx.lineWidth = 16; ctx.beginPath(); ctx.moveTo(X + s[0], Y + s[1]); ctx.lineTo(X + s[2], Y + s[3]); ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(X + s[0], Y + s[1]); ctx.lineTo(X + s[2], Y + s[3]); ctx.stroke(); }); ctx.globalAlpha = 1;
+    spriteAt(IMG.paintedSun, X + MS[0], Y + MS[1], 116);
+    (st.run || st.done ? b.segs : b.segs.slice(0, 1)).forEach(segment => {
+      const [x1, y1, x2, y2] = segment;
+      const run = Math.hypot(x2 - x1, y2 - y1);
+      ctx.save();
+      ctx.translate(X + x1, Y + y1);
+      ctx.rotate(Math.atan2(y2 - y1, x2 - x1));
+      const light = ctx.createLinearGradient(0, -23, 0, 23);
+      light.addColorStop(0, 'rgba(255,203,108,0)');
+      light.addColorStop(.33, 'rgba(255,218,123,.46)');
+      light.addColorStop(.5, 'rgba(255,253,202,.93)');
+      light.addColorStop(.67, 'rgba(255,218,123,.46)');
+      light.addColorStop(1, 'rgba(255,203,108,0)');
+      ctx.fillStyle = light; ctx.fillRect(0, -23, run, 46);
+      for (let j = 0; j < 3; j++) {
+        const drift = (T * 2 + j * run / 3) % (run || 1);
+        ell(drift, Math.sin(j + T * .055) * 5, 5, 2, 'rgba(255,251,198,.75)');
+      }
+      ctx.restore();
+    });
     const gim = (st.go || st.done) ? IMG.nw_garden_gate_open : IMG.nw_garden_gate_closed; if (gim) pic(gim, X + MG[0], Y + MG[1] + 70, 110); else rr(X + MG[0] - 50, Y + MG[1] - 80, 100, 160, 10, st.go ? '#6fdc8c' : '#a98fc4');
     if (y.bud) { const bx = X + y.bud[0], by = Y + y.bud[1], lit = b.segs.some(q => y.bud[0] >= Math.min(q[0], q[2]) - 6 && y.bud[0] <= Math.max(q[0], q[2]) + 6 && Math.abs(q[1] - y.bud[1]) < 8 && Math.abs(q[3] - y.bud[1]) < 8); if (lit) for (let a = 0; a < 6; a++) circ(bx + Math.cos(a * 1.047 + T * 0.02) * 30, by + Math.sin(a * 1.047 + T * 0.02) * 30, 20, '#ff9fd0'); circ(bx, by, 18, lit ? '#ffd84d' : '#6fbf73'); }
     for (let i = 0; i < MM.length; i++) { const mx = X + MM[i][0], my = Y + MM[i][1], im = IMG.nw_mirror;
-      if (i === y.empty && !st.placed) { ctx.setLineDash([14, 12]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(mx, my, 54 + Math.sin(T * 0.2) * 5, 0, 7); ctx.stroke(); ctx.setLineDash([]); if (im) { ctx.globalAlpha = 0.3; ctx.drawImage(im, mx - 40, my - 40, 80, 80); ctx.globalAlpha = 1; } continue; }
+      if (i === y.empty && !st.placed) { ctx.save(); ctx.globalAlpha = .5; spriteAt(IMG.storybook_glow, mx, my, 116); ctx.restore(); if (im) { ctx.globalAlpha = 0.3; ctx.drawImage(im, mx - 40, my - 40, 80, 80); ctx.globalAlpha = 1; } continue; }
       if (!st.done && st.ang[i] !== MCORR[i]) { ctx.strokeStyle = 'rgba(255,240,120,.9)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(mx, my, 64 + Math.sin(T * 0.25 + i) * 4, 0, 7); ctx.stroke(); }
-      rr(mx - 7, my + 20, 14, 70, 5, '#8a6fa8'); ctx.save(); ctx.translate(mx, my); ctx.rotate(st.da[i] * Math.PI / 4); if (im) ctx.drawImage(im, -56, -56, 112, 112); else { ctx.strokeStyle = '#7fd8ff'; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(-50, 0); ctx.lineTo(50, 0); ctx.stroke(); } ctx.restore(); }
+      if (IMG.mirrorStand) ctx.drawImage(IMG.mirrorStand, mx - 15, my + 16, 30, 78); ctx.save(); ctx.translate(mx, my); ctx.rotate(st.da[i] * Math.PI / 4); if (im) ctx.drawImage(im, -56, -56, 112, 112); else { ctx.strokeStyle = '#7fd8ff'; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(-50, 0); ctx.lineTo(50, 0); ctx.stroke(); } ctx.restore(); }
   }
   drawGo(st);       // drawn last so the boat never covers the button
 }
@@ -1513,7 +1579,7 @@ function drawWorldThings(){
     if (h.kind === 'jelly') { const by = y - 14 + Math.sin(T * 0.08 + h.x) * 8; ell(x, by, 36, 28, '#c58aff'); for (let i = -2; i <= 2; i++) rr(x + i * 13 - 3, by + 16, 6, 26, 3, '#a66be0'); }
     else if (h.kind === 'puddle') { ell(x, G - 8, 46, 14, '#8a5a3a'); ell(x, G - 22, 24, 18, '#a8744a'); }
     else if (h.kind === 'hog') { for (let i = 0; i < 9; i++) { const a = Math.PI + i * Math.PI / 8; ctx.strokeStyle = '#7a5a3a'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * 48, y + Math.sin(a) * 44); ctx.stroke(); } ell(x, y + 4, 38, 28, '#b98a58'); }
-    else if (h.kind === 'frog') { ell(x, y + 4, 40, 28, '#5fbf5f'); circ(x - 18, y - 22, 14, '#5fbf5f'); circ(x + 18, y - 22, 14, '#5fbf5f'); }
+    else if (h.kind === 'frog') spriteAt(IMG.hazardFrog, x, y - 5, 91, 75);
     else { [[-26, 6, 24], [0, -8, 32], [28, 6, 24]].forEach(q => circ(x + q[0], y + q[1], q[2], '#8a86b8')); }
     circ(x - 14, y - 8, 7, '#fff'); circ(x + 14, y - 8, 7, '#fff'); circ(x - 13, y - 7, 4, '#333'); circ(x + 13, y - 7, 4, '#333'); });
   (L.logs || []).forEach(l => { if (l.off || l.x < camX - 100 || l.x > camX + VW + 100) return; const k = L.name === 'deepsea' ? 'log_sea' : 'log';
@@ -1721,7 +1787,8 @@ function update(dt){
 const POWER = { bird: 'fetch', pitzi: 'fetch', luna: 'fetch', moon: 'fetch', shluli: 'fetch', koko: 'fetch', mamabird: 'fetch',
   bouncy: 'hop', cloudunicorn: 'hop', anana: 'hop', princess1: 'hop', princess2: 'hop', bunicorn_pink: 'hop', bunicorn_blue: 'hop', bunicorn_mint: 'hop',
   bilam: 'bridge', armon: 'bridge', rhino: 'bridge', solomon: 'bridge', dad: 'bridge', sheba: 'bridge', camel: 'bridge', riddletree: 'bridge', grandpa: 'bridge', bobo: 'bridge' };
-const POWER_ICON = { fetch: '✨', hop: '⏫', bridge: '\u{1F308}' };
+const POWER_ART = { fetch: 'glow', hop: 'bud', bridge: 'trail-leaf' };
+const powerPath = k => 'art/storybook/' + POWER_ART[k] + '.webp';
 let flyers = [], rings = [], jumpHeld = false;
 const has = k => followers.some(f => POWER[f.kind] === k);
 function powerUsed(k){ const f = followers.find(o => POWER[o.kind] === k); if (f) f.flash = 50; if (!said['pw_' + k]) { said['pw_' + k] = 1; Voice.sayIfFree('pr_16'); } }
@@ -1784,8 +1851,9 @@ function drawFly(){
 }
 const FSC = k => Math.min(1, 125 / (FH[k] || 125));      // walking friends at most 125 px tall (Noga on Bil'am is about 195)
 function drawBadge(f, x, y, sc){ const pw = POWER[f.kind]; if (!pw || !(T < 420 || f.flash > 0)) return;
-  const by = y - (FH[f.kind] || 120) * (sc || 1) - 40 + Math.sin(T * 0.15) * 4; circ(x, by, 30, 'rgba(255,255,255,.92)');
-  ctx.font = '34px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#b0409a'; ctx.fillText(POWER_ICON[pw], x, by + 2); }
+  const by = y - (FH[f.kind] || 120) * (sc || 1) - 40 + Math.sin(T * 0.15) * 4;
+  spriteAt(IMG['storybook_' + POWER_ART[pw]], x, by, 64);
+}
 
 /* ---------- drawing: small helpers ---------- */
 function circ(x, y, r, c){ ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
@@ -1995,12 +2063,51 @@ function drawPlat(pl){
 
 /* ---------- drawing: worlds ---------- */
 function hills(par, base, amp, c, f){ ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, VH); for (let sx = 0; sx <= VW + 40; sx += 40) { const wx = sx + camX * par; ctx.lineTo(sx, base - Math.sin(wx * f) * amp - Math.sin(wx * f * 2.3 + 1) * amp * 0.4); } ctx.lineTo(VW, VH); ctx.fill(); }
+function paintGround(segment, image) {
+  const { x0, x1, top, top1 = top } = segment;
+  const left = Math.max(camX, x0), right = Math.min(camX + VW, x1);
+  if (right <= left) return;
+  const tile = 360, slope = (top1 - top) / (x1 - x0);
+  ctx.save();
+  ctx.transform(1, slope, 0, 1, x0, top);
+  ctx.beginPath();
+  ctx.rect(left - x0, -5, right - left, VH + 5);
+  ctx.clip();
+  const height = 245, inset = Math.max(2, Math.round(image.width * .06));
+  const brushWidth = image.width - inset * 2;
+  ctx.drawImage(image, inset, Math.floor(image.height * .53), brushWidth, Math.ceil(image.height * .31),
+    left - x0, 22, right - left, VH);
+  for (let tx = Math.floor(left / tile) * tile; tx < right; tx += tile) {
+    ctx.save();
+    ctx.translate(tx - x0, -5);
+    // Alternate the direction so the painted left and right edges meet.
+    const flip = Math.floor(tx / tile) % 2;
+    if (flip) { ctx.translate(tile, 0); ctx.scale(-1, 1); }
+    ctx.drawImage(image, inset, 0, brushWidth, image.height, 0, 0, tile + .6, height);
+    ctx.restore();
+  }
+  ctx.restore();
+}
 function drawWorld(){
   const n = L.name, im = (fx && IMG.bg_finale) || IMG['bg_' + n] || (n === 'party' ? IMG.bg_party_fallback : null);
   const sky = { garden: ['#bfe9ff', '#eafff0'], rainbow: ['#ffdff3', '#e6dcff'], forest: ['#cdeccf', '#f4ffd9'], sky: ['#ffb78a', '#f6c7ee'], bouncy: ['#ffd9f0', '#cfe9ff'], candy: ['#ffd6ec', '#d8f3ff'], jungle: ['#cfeeb0', '#f4ffd9'], deepsea: ['#2a8fcf', '#0f5fa8'], farm: ['#bfe3ff', '#f1ffe0'], shabbat: ['#ffe2a6', '#fff3d6'], night: ['#1f2a5e', '#4b5fa8'], castle: ['#bfe9ff', '#ffe8f6'], party: ['#bfe9ff', '#ffe8f6'], oasis: ['#ff9f7a', '#ffe9b8'], moon: ['#150f46', '#4a3a9a'] }[n] || ['#bfe9ff', '#eafff0'];
   const gr = ctx.createLinearGradient(0, 0, 0, VH); gr.addColorStop(0, sky[0]); gr.addColorStop(1, sky[1]); ctx.fillStyle = gr; ctx.fillRect(0, 0, VW, VH);
-  if (im) { const h = VH, w = h * im.width / im.height, off = -((camX * 0.4) % w), by = -camY * 0.4;
-    for (let x = off; x < VW; x += w) { if (by > 0) ctx.drawImage(im, 0, 0, im.width, 6, x, 0, w, by + 2); ctx.drawImage(im, x, by, w, h); } }
+  if (im && (n === 'flowers' || n === 'maccabees')) {
+    ctx.drawImage(im, 0, 0, VW, VH);
+    return;
+  }
+  if (im) {
+    const h = VH, w = h * im.width / im.height, travel = camX * .4, by = -camY * .4;
+    let tile = Math.floor(travel / w);
+    for (let x = tile * w - travel; x < VW; x += w, tile++) {
+      ctx.save();
+      ctx.translate(x + (tile % 2 ? w : 0), 0);
+      if (tile % 2) ctx.scale(-1, 1);
+      if (by > 0) ctx.drawImage(im, 0, 0, im.width, 6, 0, 0, w + .5, by + 2);
+      ctx.drawImage(im, 0, by, w + .5, h);
+      ctx.restore();
+    }
+  }
   else if (n === 'garden') {
     ctx.lineWidth = 16; RB.forEach((c, i) => { ctx.strokeStyle = c; ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.arc(VW * 0.7 - camX * 0.05, G + 60, 430 - i * 16, Math.PI, 0); ctx.stroke(); }); ctx.globalAlpha = 1;
     circ(140 - camX * 0.02, 110, 56, '#fff3a8'); hills(0.15, 420, 50, '#c9efc4', 0.004); hills(0.3, 480, 36, '#a9e3a4', 0.006);
@@ -2034,9 +2141,14 @@ function drawWorld(){
   }
   // ground: one block per terrain segment; the space between segments is a gap
   ctx.save(); ctx.translate(-camX, -camY);
-  if (n !== 'rainbow') (L.gaps || []).forEach(g => { const wg = ctx.createLinearGradient(0, G + 20, 0, VH); const gc = { oasis: ['#d9a35c', '#a8743a'], moon: ['#8b7ad8', '#4a3a9a'] }[n] || ['#7fd0ff', '#3d9be0']; wg.addColorStop(0, gc[0]); wg.addColorStop(1, gc[1]); ctx.fillStyle = wg; ctx.fillRect(g.x - 2, G + 28, g.w + 4, VH);
-    ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 3; for (let k = 0; k < 3; k++) { ctx.beginPath(); for (let x = g.x + 6; x < g.x + g.w - 6; x += 10) ctx.lineTo(x, G + 40 + k * 22 + Math.sin(T * 0.07 + x * 0.1 + k) * 3); ctx.stroke(); } });
-  terr.forEach(sg => { if (sg.slide && !sg.base) return; const x0 = sg.x0, x1 = sg.x1, top = sg.top;
+  if (n !== 'rainbow') (L.gaps || []).forEach(g => {
+    if (g.x + g.w < camX - 40 || g.x > camX + VW + 40) return;
+    const im = n === 'moon' || n === 'oasis' ? IMG.groundRavine : IMG.groundStream;
+    if (im) ctx.drawImage(im, g.x - 26, G - 1, g.w + 52, Math.max(155, VH - G + camY));
+  });
+  const groundArt = IMG['ground_' + GROUND_ART[li]];
+  terr.forEach(sg => { if (sg.slide && !sg.base) return;
+    if (groundArt) { paintGround(sg, groundArt); return; } const x0 = sg.x0, x1 = sg.x1, top = sg.top;
     if (n === 'rainbow') { RB.forEach((c, i) => rr(x0, top + i * 12, x1 - x0, 14, i ? 0 : 7, c)); rr(x0, top + 72, x1 - x0, VH, 0, '#fff');
       for (let x = x0 + 40; x < x1; x += 90) circ(x, top + 84, 46, '#fff'); }
     else { const c = { garden: ['#7fd58a', '#63bd72', '#c59a6d'], sky: ['#ffd1ec', '#f6b0da', '#d58fbf'], bouncy: ['#ffe3f3', '#ffc2e4', '#ff9fd0'], candy: ['#ff9fcf', '#ffd0e8', '#b87a5a'], jungle: ['#8cc75a', '#6aa84a', '#6b4a2e'], deepsea: ['#f2d9a0', '#e3c27e', '#c9a35c'], farm: ['#8ccf6a', '#6fb556', '#7a5a3c'], shabbat: ['#e6c866', '#d1a84d', '#a8794a'], night: ['#5a78bc', '#4562a6', '#2c3f78'], castle: ['#8fdc8a', '#6fc873', '#9a7a56'], party: ['#8fdc8a', '#6fc873', '#9a7a56'], oasis: ['#f2d391', '#e3b96a', '#c99a52'], moon: ['#9d8ae0', '#7c69c8', '#4a3a9a'] }[n] || ['#5fae68', '#4c9657', '#8f6d4b'];
@@ -2103,7 +2215,7 @@ function drawTapHints(){      // a little pointing hand over the thing to tap (t
     if (st.kind === 'count') { const q = st.pts[st.n]; if (q && Math.abs(q[0] - p.x) < 800) t = [q[0] + 26, q[1] + 78]; }
     else if (st.kind === 'machine' && st.phase === 'fill') { const tk = (st.rc && st.miss >= 2 ? [recipeNeed(st)].filter(o => o && Math.abs(o.hx - p.x) < 900) : st.tok.filter(o => o.s === 'idle' && Math.abs(o.hx - p.x) < 900)).sort((a, b) => Math.abs(a.hx - p.x) - Math.abs(b.hx - p.x))[0]; if (tk && !drag) { const h = hopperOf(st), q = (T % 110) / 110, e = q < 0.2 ? 0 : q > 0.8 ? 1 : (q - 0.2) / 0.6; t = [tk.x + (h.x - tk.x) * e + 26, tk.y + (h.y - tk.y) * e + 78]; } }
     else if (st.kind === 'seek') { const o = st.pts.filter((x, i) => !st.rev[i] && Math.abs(x - p.x) < 800).sort((a, b) => Math.abs(a - p.x) - Math.abs(b - p.x))[0]; if (o !== undefined) t = [o + 40, G - 215]; }
-    if (!t) return; ctx.save(); ctx.font = '60px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.translate(t[0], t[1] + Math.sin(T * 0.14) * 9); ctx.rotate(-0.25); if (IMG.icon_tap) fit(IMG.icon_tap, 0, 0, 90); else ctx.fillText('👆', 0, 0); ctx.restore(); });
+    if (!t) return; ctx.save(); ctx.font = '60px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.translate(t[0], t[1] + Math.sin(T * 0.14) * 9); ctx.rotate(-0.25); spriteAt(IMG.icon_tap, 0, 0, 90); ctx.restore(); });
 }
 function drawWishes(){
   sts.forEach(st => { if (!st.wish || st.done || Math.abs(p.x - st.x) > 1100) return;
@@ -2186,7 +2298,7 @@ function drawStations(){
         ctx.lineWidth = 8; ctx.strokeStyle = st.fb > 0 ? '#6fdc8c' : st.fb < 0 ? '#ff8a8a' : '#ffd028'; ctx.beginPath(); ctx.arc(st.x, fy, 46, 0, 7); ctx.stroke();
         if (st.active) { ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(st.x, fy, rad, 0, 7); ctx.stroke(); }
         circ(st.x, fy, 30 + (st.fb > 0 ? st.fb * 0.5 : 0), st.fb > 0 ? 'rgba(111,220,140,.55)' : 'rgba(255,143,199,.35)');
-        ctx.fillStyle = '#b0409a'; ctx.font = 'bold 34px "Comic Sans MS", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('\u266B', st.x, fy + 2);
+        spriteAt(IMG.storybook_lute, st.x, fy, 62);
         for (let i = 0; i < st.need; i++) circ(st.x - (st.need - 1) * 17 + i * 34, fy - 74, 10, i < st.hits ? '#ffd028' : 'rgba(255,255,255,.7)'); } }
     else if (k === 'well') { const im = IMG[st.done ? 'prop_well_full' : 'prop_well'];
       if (im) pic(im, x, G + 6, 300); else { rr(x - 90, G - 110, 180, 114, 20, '#b9b3c4'); rr(x - 70, G - 112, 140, 30, 14, st.done ? '#7fd0ff' : '#5a5560'); rr(x - 100, G - 190, 12, 84, 4, '#8f623f'); rr(x + 88, G - 190, 12, 84, 4, '#8f623f'); rr(x - 112, G - 204, 224, 18, 8, '#c58a4a'); if (!st.done) rr(x - 12, G - 160, 24, 24, 6, '#8a6a46'); }
@@ -2200,7 +2312,7 @@ function drawPocket(){
   if (!L.carry) return; const x0 = bonus.length ? 220 : 18, y0 = bonus.length ? 98 : 98, w = 56 + 4 * 56;
   rr(x0, y0, w, 54, 27, 'rgba(255,255,255,.78)');
   for (let i = 0; i < 4; i++) circ(x0 + 78 + i * 56, y0 + 27, 22, 'rgba(176,64,154,.14)');
-  ctx.fillStyle = '#b0409a'; ctx.font = 'bold 26px "Comic Sans MS", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('\u{1F392}', x0 + 28, y0 + 29);
+  spriteAt(IMG.storybook_satchel, x0 + 28, y0 + 29, 48);
   const grp = pocketGroups();      // same kind = one slot with a small count dot
   grp.forEach((q, i) => { const it = q.it; ctx.save(); ctx.translate(x0 + 78 + i * 56, y0 + 27 + Math.sin(T * 0.1 + i) * 2); ctx.save(); ctx.scale(0.44, 0.44); drawItem(it.kind || L.collect, 0, 0, it.col, 0); ctx.restore();
     if (q.n > 1) { circ(15, 14, 11, '#b0409a'); ctx.fillStyle = '#fff'; ctx.font = 'bold 15px "Comic Sans MS", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(q.n), 15, 15); } ctx.restore(); });
@@ -2211,7 +2323,7 @@ function goalBar(x, y, w, n, of){ const full = n >= of, h = 24;
   if (of <= 6) { const d = Math.min(24, w / of), r = d * 0.45; for (let i = 0; i < of; i++) { const cx = x + d * (i + 0.5); circ(cx, y, r, i < n ? (full ? '#5cc96a' : '#ffc928') : 'rgba(176,64,154,.38)'); if (i < n) circ(cx - r * 0.3, y - r * 0.3, r * 0.3, 'rgba(255,255,255,.6)'); } }
   else { const k = clamp(of ? n / of : 1, 0, 1); rr(x, y - h / 2, w, h, h / 2, 'rgba(176,64,154,.3)'); if (k > 0) { const fw = Math.max(h, w * k); rr(x, y - h / 2, fw, h, h / 2, full ? '#5cc96a' : '#ffc928'); if (fw > 16) rr(x + 6, y - h / 2 + 4, fw - 12, 6, 3, 'rgba(255,255,255,.55)'); } }
   if (full) tick(x + w + 16, y); }
-function tick(x, y){ circ(x, y, 15, '#3fae55'); ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(x - 7, y); ctx.lineTo(x - 2, y + 6); ctx.lineTo(x + 8, y - 6); ctx.stroke(); }
+function tick(x, y){ spriteAt(IMG.ui_check, x, y, 34); }
 
 /* small counters for the little games (what she has done / has to do) */
 function chipFar(st){ const xs = [st.x].concat(st.zone || [], (st.pts || []).map(q => Array.isArray(q) ? q[0] : q)); return p.x < Math.min(...xs) - 1000 || p.x > Math.max(...xs) + 600; }      // round 13: only the little games near her get a counter
@@ -2220,7 +2332,10 @@ function drawChips(){
   sts.forEach(st => { if (st.done || nc >= 3 || (!(st.n > 0) && chipFar(st)) || !(st.kind === 'count' || st.kind === 'rain' || st.kind === 'seek' || st.kind === 'rhythm' || st.kind === 'bounce' || st.kind === 'machine')) return;
     const n = st.kind === 'rhythm' ? st.hits : st.n; if (st.kind === 'rhythm' && !st.active) return; nc++;
     rr(cx, cy, 196, 54, 27, n >= st.need ? 'rgba(200,255,210,.85)' : 'rgba(255,255,255,.78)'); ctx.save(); ctx.translate(cx + 34, cy + 27); ctx.scale(0.5, 0.5);
-    if (st.kind === 'seek') drawItem(st.what, 0, 0, null, 0); else if (st.kind === 'rain') drawItem(st.skin === 'choc' ? 'chocstar' : 'shootingstar', 0, 0, null, 0); else if (st.kind === 'machine') drawItem('candy', 0, 0, '1', 0); else if (st.kind === 'count') drawItem('numbubble', 0, 0, null, 0); else if (st.kind === 'bounce') drawItem('star', 0, 0, null, 0); else { ctx.fillStyle = '#b0409a'; ctx.font = 'bold 60px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('\u266B', 0, 0); }
+    if (st.kind === 'seek') {
+      if (st.what === 'peek') spriteAt(IMG.prop_bush_a, 0, 0, 99);
+      else drawItem(st.what, 0, 0, null, 0);
+    } else if (st.kind === 'rain') drawItem(st.skin === 'choc' ? 'chocstar' : 'shootingstar', 0, 0, null, 0); else if (st.kind === 'machine') drawItem('candy', 0, 0, '1', 0); else if (st.kind === 'count') drawItem('numbubble', 0, 0, null, 0); else if (st.kind === 'bounce') drawItem('star', 0, 0, null, 0); else { spriteAt(IMG.storybook_lute, 0, 0, 105); }
     ctx.restore(); goalBar(cx + 62, cy + 27, 96, n, st.need); cx += 206; });
 }
 
@@ -2234,7 +2349,7 @@ function draw(){
   (L.decos || []).forEach(d => { if (d.kind === 'mamabird') { rr(d.x - 16, d.y, 32, G - d.y, 12, '#9a6a45'); circ(d.x - 30, d.y - 30, 70, '#7fcf7a'); circ(d.x + 40, d.y - 10, 60, '#63bd69'); rr(d.x - 90, d.y, 110, 14, 7, '#9a6a45'); drawFriend(d.kind, d.x - 50, d.y + 2, true); }
     else if (!((d.kind === 'pitzi' || d.kind === 'camel') && followers.find(f => f.kind === d.kind))) { const hp = d.hap ? !!(sts.find(s => s.id === d.hap) || {}).done : d.happy; drawFriend(d.kind, d.x, d.y || G, hp, { bounce: d.kind === 'pitzi' || d.bounce || (d.hap && hp), face: d.kind === 'camel' ? -1 : 1 }); } });
   meets.forEach(m => { const hy = m.hop > 0 ? Math.abs(Math.sin(m.hop * 0.25)) * 60 : 0; drawFriend(m.kind, m.x, G - hy, m.done, { bounce: m.done, face: p.x < m.x ? -1 : 1 });
-    if (!m.done) { const by = G - (FH[m.kind] || 100) - 70 + Math.sin(T * 0.1) * 6; circ(m.x, by, 34, 'rgba(255,255,255,.9)'); ctx.fillStyle = '#ff5fa8'; ctx.font = 'bold 40px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(m.do === 'dance' ? '♪' : '↑', m.x, by + 14); } });
+    if (!m.done) { const by = G - (FH[m.kind] || 100) - 70 + Math.sin(T * 0.1) * 6; spriteAt(m.do === 'dance' ? IMG.storybook_lute : IMG.storybook_bud, m.x, by, 70); } });
   plats.forEach(drawPlat); drawFly();
   drawStations(); drawWorldThings(); drawHelp(); drawWishes(); drawTapHints();
   // the friend she is helping
@@ -2276,19 +2391,23 @@ function draw(){
   if (secretsHere.length) { const gx = VW - 232; rr(gx, 98, 214, 46, 23, 'rgba(255,255,255,.7)'); secretsHere.forEach((q, i) => { if (art(q.got ? 'foal' : 'foal_empty', gx + 52 + i * 54, 141, 0, 40)) return; circ(gx + 52 + i * 54, 121, 15, q.got ? '#ff8fc7' : 'rgba(170,170,190,.45)'); if (q.got && IMG.cloudunicorn_happy) pic(IMG.cloudunicorn_happy, gx + 52 + i * 54, 135, 30); }); }
   // top bar: what she is collecting, and the star meter
   if (L.puzzle) { /* stages 16-18: nothing to collect, no goal bars */ }
-  else if (items.length <= 6) { rr(18, 14, 34 + items.length * 62, 76, 38, 'rgba(255,255,255,.75)');
+  else if (items.length > 0 && items.length <= 6) { rr(18, 14, 34 + items.length * 62, 76, 38, 'rgba(255,255,255,.75)');
     items.forEach((it, i) => { ctx.save(); ctx.translate(66 + i * 62, 52); ctx.scale(0.72, 0.72); ctx.globalAlpha = i < got ? 1 : 0.28; drawItem(it.kind || L.collect, 0, 0, it.col, 0); ctx.restore(); }); }
-  else { let gx = 18; groups().forEach(g => { rr(gx, 14, 200, 76, 38, g.got === g.n ? 'rgba(200,255,210,.85)' : 'rgba(255,255,255,.75)'); ctx.save(); ctx.translate(gx + 44, 52); ctx.scale(0.72, 0.72); drawItem(g.kind, 0, 0, g.col, 0); ctx.restore();
+  else if (items.length > 6) { let gx = 18; groups().forEach(g => { rr(gx, 14, 200, 76, 38, g.got === g.n ? 'rgba(200,255,210,.85)' : 'rgba(255,255,255,.75)'); ctx.save(); ctx.translate(gx + 44, 52); ctx.scale(0.72, 0.72); drawItem(g.kind, 0, 0, g.col, 0); ctx.restore();
       goalBar(gx + 80, 52, 90, g.got, g.n); gx += 210; }); }
   drawPocket(); drawChips();
-  if (bonus.length && !L.puzzle) { const ok = starsOK(); rr(18, 98, 190, 54, 27, ok ? 'rgba(200,255,210,.85)' : 'rgba(255,255,255,.75)'); star5(50, 125, 19, '#ffd028'); goalBar(76, 125, 90, bonusN, L.need || 0); }
+  if (bonus.length && L.need && !L.puzzle) { const ok = starsOK(); rr(18, 98, 190, 54, 27, ok ? 'rgba(200,255,210,.85)' : 'rgba(255,255,255,.75)'); spriteAt(IMG.item_star, 50, 125, 42); goalBar(76, 125, 90, bonusN, L.need || 0); }
   // the goal of the level, big on the screen for the first seconds
-  if (T < 420 && !fin && !L.puzzle) { const a = T < 360 ? 1 : 1 - (T - 360) / 60, cx = VW / 2, cy = 215, gs = groups(), w = 140 + gs.length * 210 + 200; ctx.globalAlpha = a;
+  if (T < 420 && !fin && !L.puzzle && items.length) { const a = T < 360 ? 1 : 1 - (T - 360) / 60, cx = VW / 2, cy = 215, gs = groups(), starGoal = L.need || 0, w = Math.max(210, 60 + gs.length * 210 + (starGoal ? 185 : 0)); ctx.globalAlpha = a;
     const fit = Math.min(1, (VW - 30) / w); ctx.save(); ctx.translate(cx, cy); ctx.scale(fit, fit); ctx.translate(-cx, -cy);
     rr(cx - w / 2, cy - 75, w, 150, 40, 'rgba(255,255,255,.88)');
     ctx.fillStyle = '#b0409a'; ctx.font = 'bold 64px "Comic Sans MS", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     let gx = cx - w / 2 + 70; gs.forEach(g => { ctx.save(); ctx.translate(gx, cy); ctx.scale(1.1, 1.1); drawItem(g.kind, 0, 0, g.col, 0); ctx.restore(); ctx.save(); ctx.translate(gx + 58, cy); ctx.scale(1.4, 1.4); goalBar(0, 0, 90, 0, g.n); ctx.restore(); gx += 210; });
-    star5(gx + 10, cy, 44, '#ffd028'); ctx.save(); ctx.translate(gx + 62, cy); ctx.scale(1.4, 1.4); goalBar(0, 0, 90, 0, L.need || 0); ctx.restore();
+    if (starGoal) {
+      spriteAt(IMG.item_star, gx + 10, cy, 76);
+      ctx.save(); ctx.translate(gx + 62, cy); ctx.scale(1.4, 1.4);
+      goalBar(0, 0, 86, bonusN, starGoal); ctx.restore();
+    }
     ctx.restore(); ctx.globalAlpha = 1; }
   if (stars.length) { rr(VW - 232, 14, 214, 76, 38, 'rgba(255,255,255,.75)'); for (let i = 0; i < 3; i++) star5(VW - 185 + i * 60, 52, 24 + (meter >= 3 ? Math.sin(T * 0.2 + i) * 3 : 0), i < meter ? '#ffd028' : 'rgba(170,170,190,.45)'); }
 }
@@ -2406,7 +2525,7 @@ function showPick(i){
   const paint = () => [...row.children].forEach(b => b.classList.toggle('sel', pickSel.includes(b.dataset.k)));
   avail.forEach(k => { const b = document.createElement('button'), im = IMG[k + '_happy'];
     b.className = 'fr'; b.dataset.k = k; b.setAttribute('aria-label', k);
-    b.innerHTML = (im && im.src ? '<img alt="" src="' + im.src + '">' : '<span>' + k.charAt(0).toUpperCase() + '</span>') + '<i>✓</i>' + (POWER[k] ? '<b class="pw">' + POWER_ICON[POWER[k]] + '</b>' : '');
+    b.innerHTML = (im && im.src ? '<img alt="" src="' + im.src + '">' : '<span>' + k.charAt(0).toUpperCase() + '</span>') + '<i class="selected-paint"></i>' + (POWER[k] ? '<b class="pw"><img alt="" src="' + powerPath(POWER[k]) + '"></b>' : '');
     b.addEventListener('click', () => { ac(); const at = pickSel.indexOf(k); if (at >= 0) pickSel.splice(at, 1); else { pickSel.push(k); if (pickSel.length > MAXPARTY) pickSel.shift(); sfx.pick(); } paint(); });
     row.appendChild(b); });
   paint(); $('pick').classList.remove('hide');
@@ -2438,16 +2557,18 @@ function showMap(page){
     const open = isOpen(i), b = document.createElement('button');
     b.className = 'stop' + (mapPage >= 1 ? ' s4' : '') + (save.done[i] ? ' done' : '') + (open ? '' : ' locked') + (i === nextI ? ' next' : '');
     const st = '<img alt="" src="art/ui/sticker_' + lv.sticker + '.png" onerror="this.onerror=null;this.src=\'art/ui/sticker_8.png\'">';
-    b.innerHTML = mapPage >= 1 ? st + (!open ? '<i class="bd">\u{1F512}</i>' : !save.done[i] ? '<i class="bd">\u25B6</i>' : '')
-      : !open ? '\u{1F512}' : save.done[i] ? st : '\u25B6';
+    const lock = '<img class="map-mark" alt="" src="art/storybook/lock.webp">';
+    const go = '<img class="map-mark" alt="" src="art/storybook/go.webp">';
+    b.innerHTML = mapPage >= 1 ? st + (!open ? '<i class="bd">' + lock + '</i>' : !save.done[i] ? '<i class="bd">' + go + '</i>' : '')
+      : !open ? lock : save.done[i] ? st : go;
     if (open && !save.done[i]) b.classList.add('play');
     b.dataset.i = i; b.setAttribute('aria-label', 'level ' + (i + 1));
     if (open) b.addEventListener('click', () => { ac(); goLevel(i); });
     box.appendChild(b);
   });
   const nextPg = nextI >= 0 ? mapPageOf(nextI) : -1, addTurn = (cls, to, label, html, left) => { const t = document.createElement('button'); t.className = cls + (nextPg === to ? ' next' : ''); t.setAttribute('aria-label', label); t.innerHTML = html; if (left) t.style.left = left; t.addEventListener('click', () => { ac(); sfx.pick(); showMap(to); }); box.appendChild(t); };
-  if (mapPage === 0) addTurn('gate', 1, 'next map: levels 10 to 13 and 16 to 18', MAP_PAGE2.slice(0, 4).map(i => '<img alt="" src="art/ui/sticker_' + LEVELS[i].sticker + '.png">').join('') + '<b>\u279C</b>');
-  else addTurn('back', 0, 'back to the previous map', '<b>\u25C0</b>');
+  if (mapPage === 0) addTurn('gate', 1, 'next map: levels 10 to 13 and 16 to 18', MAP_PAGE2.slice(0, 4).map(i => '<img alt="" src="art/ui/sticker_' + LEVELS[i].sticker + '.png">').join('') + '<b><img alt="" src="art/storybook/trail-leaf.webp"></b>');
+  else addTurn('back', 0, 'back to the previous map', '<b><img class="map-back" alt="" src="art/storybook/trail-leaf.webp"></b>');
   refreshMapArtwork();
   $('map').classList.remove('hide');
 }
@@ -2456,10 +2577,10 @@ $('toMap').addEventListener('click', () => showMap());
 $('next').addEventListener('click', () => { if (li + 1 < LEVELS.length) goLevel(li + 1); else showMap(); });
 /* back to the main title (21 Nov, owner request): a small house button on every screen except the title itself */
 function goTitle(){ if (mode === 'play' && typeof persist === 'function') persist(); mode = 'title'; fx = null; showButtons(); glow(null); Voice.hush(); Song.play('title'); ['map', 'end', 'pick'].forEach(s => $(s).classList.add('hide')); $('title').classList.remove('hide'); homeBtn(); }
-const homeEl = document.createElement('button'); homeEl.id = 'home'; homeEl.setAttribute('aria-label', 'main screen'); homeEl.innerHTML = '<svg viewBox="0 0 64 64" width="62%" height="62%" aria-hidden="true"><path d="M32 8 L6 32 H14 V54 H27 V38 H37 V54 H50 V32 H58 Z" fill="#c048a0" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>';
+const homeEl = document.createElement('button'); homeEl.id = 'home'; homeEl.setAttribute('aria-label', 'main screen');
 homeEl.style.cssText = 'position:fixed;top:2vh;right:2vh;width:max(9vh,48px);height:max(9vh,48px);border-radius:50%;border:3px solid #fff;background:rgba(255,255,255,.7);font-size:5vh;z-index:30;cursor:pointer;padding:0;display:none;align-items:center;justify-content:center';
 document.body.appendChild(homeEl); homeEl.addEventListener('click', () => { ac(); goTitle(); });
-const partyEl = document.createElement('button'); partyEl.id = 'partybtn'; partyEl.setAttribute('aria-label', 'love party'); partyEl.innerHTML = '<svg viewBox="0 0 64 64" width="62%" height="62%" aria-hidden="true"><path d="M32 56 C10 40 6 28 6 20 C6 12 12 8 19 8 C25 8 30 12 32 17 C34 12 39 8 45 8 C52 8 58 12 58 20 C58 28 54 40 32 56 Z" fill="#ff3f7f" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>';
+const partyEl = document.createElement('button'); partyEl.id = 'partybtn'; partyEl.setAttribute('aria-label', 'love party');
 partyEl.style.cssText = 'position:fixed;top:2vh;right:calc(2vh + max(10.5vh,56px));width:max(9vh,48px);height:max(9vh,48px);border-radius:50%;border:3px solid #fff;background:rgba(255,180,220,.85);font-size:5vh;z-index:30;cursor:pointer;padding:0;display:none;align-items:center;justify-content:center';
 document.body.appendChild(partyEl);
 partyEl.addEventListener('click', () => { ac(); ['title', 'map', 'end', 'pick'].forEach(s => $(s).classList.add('hide')); startLevel(10, undefined, false); startFinale(); homeBtn(); });

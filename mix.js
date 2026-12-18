@@ -23,8 +23,8 @@
   const btnX = i => VW / 2 + (i - 1) * BTN.gap;
   const colourOf = k => FLOWER.find(f => f.k === k).c;
 
-  let woken = 0, held = null, lift = 0, oops = 0, oopsC = '', note = '', noteT = 0, idle = 0, help = 0, met = false;
-  const tell = t => { note = t; noteT = 360; window.levelSay && levelSay(t); };
+  let woken = 0, held = null, lift = 0, oops = 0, oopsC = '', idle = 0, help = 0, met = false;
+  const tell = FLOWERS.say;
   const done = () => woken >= WANTS.length;
   const near = () => !done() && Math.abs(p.x - MEADOW) < NEAR;
 
@@ -44,7 +44,6 @@
   }
 
   function step(dt) {
-    if (noteT > 0) noteT -= dt;
     if (oops > 0) oops -= dt;
     if (done()) { lift = Math.min(1, lift + dt / 120); }
     if (lift < 1 && p.x > MEADOW - 60) { p.x = MEADOW - 60; p.vx = 0; }   // soft gate: Noga waits, never sent back
@@ -68,12 +67,32 @@
   function oval(x, y, rx, ry, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.fill(); }
   function word(t, x, y, size) { ctx.font = 'bold ' + size + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl'; ctx.lineWidth = size / 5; ctx.strokeStyle = '#2a1a4a'; ctx.strokeText(t, x, y); ctx.fillStyle = '#fff'; ctx.fillText(t, x, y); }
 
+  stageSprites(IDX, {
+    gardenBee: 'storybook/bee.webp',
+    flowerBranch: 'storybook/branch.webp',
+    paintedButterfly: 'fairyqueen/butterfly.png'
+  });
+  const butterflyColours = new Map();
   function butterfly(x, y, c, awake) {
-    if (!awake && ART.butterfly_sleep) { ctx.drawImage(ART.butterfly_sleep, x - 40, y - 35, 80, 70); word('z', x + 34, y - 36 - 5 * Math.sin(T * 0.07), 26); return; }
-    const flap = awake ? 0.55 + 0.45 * Math.abs(Math.sin(T * 0.25 + x)) : 0.45;
-    [-1, 1].forEach(s => { oval(x + s * 24 * flap, y - 12, 25 * flap, 22, c); oval(x + s * 18 * flap, y + 15, 18 * flap, 15, c); });
-    oval(x, y, 6, 26, '#3a2a40');
-    if (!awake) word('z', x + 34, y - 36 - 5 * Math.sin(T * 0.07), 26);
+    let im = awake ? IMG.paintedButterfly : ART.butterfly_sleep;
+    if (awake && im) {
+      if (!butterflyColours.has(c)) {
+        const wings = document.createElement('canvas');
+        wings.width = im.width; wings.height = im.height;
+        const brush = wings.getContext('2d');
+        brush.drawImage(im, 0, 0);
+        brush.globalCompositeOperation = 'source-atop';
+        brush.globalAlpha = .58; brush.fillStyle = c;
+        brush.fillRect(0, 0, wings.width, wings.height);
+        butterflyColours.set(c, wings);
+      }
+      im = butterflyColours.get(c);
+    }
+    const flap = awake ? .56 + .44 * Math.abs(Math.sin(T * .25 + x)) : 1;
+    if (awake) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(flap, 1);
+      spriteAt(im, 0, 0, 86); ctx.restore();
+    } else spriteAt(im, x, y, 80);
   }
 
   function drawMeadow() {
@@ -81,11 +100,7 @@
     if (X < -900 || X > VW + 900) return;
     /* the fallen branch: rises with the three butterflies */
     const by = g - 45 - 330 * lift;
-    if (lift < 1) {
-      ctx.strokeStyle = '#7a4a24'; ctx.lineCap = 'round'; ctx.lineWidth = 36; ctx.beginPath(); ctx.moveTo(X - 40, by + 20); ctx.lineTo(X + 130, by - 25); ctx.stroke();
-      ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(X + 30, by); ctx.lineTo(X + 10, by - 60); ctx.stroke();
-      oval(X + 10, by - 68, 22, 12, '#52b34e');
-    }
+    if (lift < 1) spriteAt(IMG.flowerBranch, X + 48, by - 12, 235, 115);
     WANTS.forEach((w, i) => {
       if (i < woken) {
         /* awake: lifting the branch, then flying along with Noga */
@@ -122,7 +137,7 @@
     /* Zimzum waits beside the flowers, or sits on the one it took a drop from */
     const i = FLOWER.findIndex(f => f.k === held);
     const bx = (i < 0 ? btnX(0) - 120 : btnX(i) + 38) + 8 * Math.sin(T * 0.2), by = BTN.y - 50 + 7 * Math.cos(T * 0.27);
-    word('🐝', bx, by, 46);
+    spriteAt(IMG.gardenBee, bx, by, 62);
     if (held) disc(bx + 22, by + 24, 14, colourOf(held));
   }
 
@@ -131,7 +146,7 @@
   startLevel = function (i, party, resume) {
     const r = _start.apply(this, arguments);
     if (i === IDX) {
-      woken = 0; held = null; lift = 0; oops = 0; note = ''; noteT = 0; idle = 0; help = 0; met = false;
+      woken = 0; held = null; lift = 0; oops = 0; idle = 0; help = 0; met = false;
       L.logs = (L.logs || []).filter(l => !(l.x > MEADOW - 450 && l.x < MEADOW + 300));
       if (resume && p.x > MEADOW - 40) { woken = WANTS.length; lift = 1; met = true; }
     }
@@ -158,7 +173,7 @@
     ctx.save(); ctx.setTransform(S, 0, 0, S, 0, 0);
     drawMeadow();
     if (near()) drawButtons();
-    if (noteT > 0 && note) word(note, VW / 2, 130, 32);
+
     ctx.restore();
   };
 

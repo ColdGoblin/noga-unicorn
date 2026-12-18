@@ -127,28 +127,36 @@
 
   function drawJar(x, y, s) { pic('oil_jar', x, y, 70 * s, 90 * s, () => { disc(x, y + 8 * s, 28 * s, '#c97b3a'); box(x, y - 26 * s, 22 * s, 22 * s, '#a85f28'); }); }
 
+  stageSprites(IDX, {
+    feastCrown: 'storybook/feast-crown.webp',
+    feastDoughnut: 'storybook/doughnut.webp',
+    feastLamp: 'storybook/lamp.webp',
+    feastJug: 'storybook/oil-jug.webp',
+    feastShield: 'storybook/shield.webp',
+    feastDreidel: 'storybook/dreidel.webp'
+  });
   function drawPuzzle(q, active) {
     const X = q.x - camX, Y = a => G - a - camY, help = active && idle > 480;
     if (X < -300 || X > 2200) return;
-    if (!q.done) { ctx.fillStyle = 'rgba(120,200,255,0.35)'; ctx.fillRect(X + 20, Y(320), 26, 320); }
+    if (active && !q.done) spriteAt(IMG.storybook_glow, X + 33, Y(285), 58);
     if (q.k === 'chest') for (let i = 0; i < 3; i++) {
       const a = chestAt(i), x = X + a[0], y = Y(a[1]), open = q['open' + i] || (q.done && i === q.right);
       if (help && i === q.right) glowAt(x, y, 55);
       pic(open ? 'chest_open' : 'chest', x, y, 105, 95, () => { box(x, y, 96, 70, open ? '#d9a860' : '#9a5b23'); box(x, y - (open ? 48 : 30), 104, 20, '#7a4318'); });
-      word(i === q.right ? '👑' : i ? '🍩' : '⭐', x, y + 5, 34);
+      spriteAt(i === q.right ? IMG.feastCrown : i ? IMG.feastDoughnut : IMG.item_star, x, y + 5, 54);
     }
     if (q.k === 'shields') for (let i = 0; i < 3; i++) {
       const a = shieldAt(i), x = X + a[0], y = Y(a[1]), rank = q.order.indexOf(i), r = 26 + rank * 15;
       if (help && rank === q.n) glowAt(x, y, r);
       pic(['shield_small', 'shield_mid', 'shield_big'][rank], x, y, r * 2, r * 2, () => { disc(x, y, r, '#3f77d8'); disc(x, y, r * 0.45, '#ffd028'); });
-      if (q.done || rank < q.n) word('✔', x, y, 40, '#7dff7d');
+      if (q.done || rank < q.n) spriteAt(IMG.ui_check, x, y, 48);
     }
     if (q.k === 'dreidel') {
       const x = X + DREIDEL[0], y = Y(DREIDEL[1]), wob = q.spin ? Math.sin(q.spin) * 18 : 0;
       if (help) glowAt(x, y, 70);
       pic('dreidel', x + wob, y, 120, 140, () => { box(x + wob, y - 10, 95, 85, '#e8559a'); box(x + wob, y - 68, 18, 32, '#ffd028'); ctx.fillStyle = '#e8559a'; ctx.beginPath(); ctx.moveTo(x + wob - 48, y + 32); ctx.lineTo(x + wob + 48, y + 32); ctx.lineTo(x + wob, y + 76); ctx.fill(); });
       word(LETTERS[q.face], x + wob, y - 10, 56);
-      disc(x + 150, y - 110, 42, '#ffffff'); word(LETTERS[q.want], x + 150, y - 110, 48, '#ffd028');
+      spriteAt(IMG.feastDreidel, x + 150, y - 110, 104); word(LETTERS[q.want], x + 150, y - 110, 39, '#fff2b6');
     }
     if (q.k === 'menorah' || q.k === 'great') {
       const cx = X - 228;
@@ -156,7 +164,7 @@
       for (let i = 0; i < q.need; i++) {
         const a = candleAt(i), x = X + a[0];
         if (help && i === q.lit && (q.k !== 'great' || q.oil)) glowAt(x, Y(a[1]), 20);
-        box(x, Y(165), 20, 54, i % 2 ? '#ff8fc7' : '#8fd0ff');
+        spriteAt(IMG.prop_candle_unlit, x, Y(165), 36, 68);
         if (i < q.lit) flame(x, Y(212));
       }
       if (q.k === 'great' && q.oil) drawJar(X - 228, Y(270), 0.8);
@@ -188,8 +196,8 @@
     const q = current();
     Q.forEach(o => drawPuzzle(o, o === q));
     /* the Hanukkah bag */
-    const mine = [['oiljar', '🏺'], ['shield', '🛡'], ['dreidel', '🎲'], ['lantern', '🏮']].filter(a => has(a[0]));
-    mine.forEach((a, i) => word(a[1], VW - 60 - i * 70, 150, 44));
+    const mine = [['oiljar', 'feastJug'], ['shield', 'feastShield'], ['dreidel', 'feastDreidel'], ['lantern', 'feastLamp']].filter(a => has(a[0]));
+    mine.forEach((a, i) => spriteAt(IMG[a[1]], VW - 60 - i * 70, 150, 58));
     if (q && q.k === 'great' && !q.oil && has('oiljar') && Math.abs(p.x - q.x) < 750) {
       const x = p.x + 500 + JAR[0] - camX, y = G - JAR[1] - camY;
       glowAt(x, y, 45); drawJar(x, y, 1); word('מהתיק', x, y + 62, 24);

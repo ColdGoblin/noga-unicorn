@@ -56,7 +56,6 @@
   style.textContent = `
     body.fairy-stage :is(#bl,#br,#bj,#bd,#bs,#snd,#mus) { display:none !important }
     body.fairy-stage #home { border:0 !important; border-radius:0 !important; background:transparent url(art/fairyqueen/door.png) center/contain no-repeat !important }
-    body.fairy-stage #home svg { visibility:hidden }
     #fq-repeat { display:none; position:fixed; z-index:12; top:2vh; left:2vh;
       width:max(11vh,44px); height:max(11vh,44px); padding:0; background:none; border:0;
       cursor:pointer; touch-action:manipulation }

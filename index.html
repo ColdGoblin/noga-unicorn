@@ -83,22 +83,41 @@
   .fr b.pw{position:absolute;left:-1vh;bottom:-1vh;width:7.5vh;height:7.5vh;border-radius:50%;background:#fff;font-size:4.5vh;line-height:7.5vh;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.15)}
   #pick .big{width:19vh;height:19vh;font-size:9vh}
   #rotate{font-size:20vw}
+
+  #snd, #mus, #home, #partybtn { background:transparent center/contain no-repeat !important; border:0 !important; box-shadow:none !important }
+  #snd { background-image:url('art/fairyqueen/shell.png') !important }
+  #mus { background-image:url('art/storybook/lute.webp') !important }
+  #home { background-image:url('art/fairyqueen/door.png') !important }
+  #partybtn { background-image:url('art/props/prop_heart_pink.png') !important }
+  #snd.off, #mus.off { filter:grayscale(.9); opacity:.55 }
+  #rotate { font-size:clamp(18px, 6vw, 35px); color:#633965; text-align:center }
+  .stop .map-mark { width:65%; height:65%; object-fit:contain }
+  .stop .bd .map-mark { width:100%; height:100% }
+  #play, #next, #pickgo, #toMap { background:transparent center/contain no-repeat; border:0; box-shadow:none; animation:glowb .9s ease-in-out infinite alternate }
+  #play, #next, #pickgo { background-image:url(art/storybook/go.webp) }
+  #toMap { background-image:url(art/fairyqueen/door.png) }
+  .stage .stop { display:grid; place-items:center }
+  .stage .gate b, .stage .back b, .stop.s4 .bd { border:0; background:transparent; box-shadow:none }
+  .map-back { transform:scaleX(-1) }
+  .selected-paint { background: url('art/ui/ui_check.png') center/contain no-repeat }
+  #pick .pw img { width:100%; height:100%; object-fit:contain; margin:0 }
+
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 
-<button class="btn" id="bl" aria-label="walk left">&#9664;</button>
-<button class="btn" id="br" aria-label="walk right">&#9654;</button>
-<button class="btn" id="bj" aria-label="jump">&#11014;</button>
-<button class="btn hide" id="bd" aria-label="dance">&#9835;</button>
-<button class="btn hide" id="bs" aria-label="super jump">&#9733;</button>
-<button id="snd" aria-label="sound">&#128266;</button>
-<button id="mus" aria-label="music">&#127925;</button>
+<button class="btn" id="bl" aria-label="walk left"></button>
+<button class="btn" id="br" aria-label="walk right"></button>
+<button class="btn" id="bj" aria-label="jump"></button>
+<button class="btn hide" id="bd" aria-label="dance"></button>
+<button class="btn hide" id="bs" aria-label="super jump"></button>
+<button id="snd" aria-label="sound"></button>
+<button id="mus" aria-label="music"></button>
 
 <div class="screen" id="title">
   <h1>Noga and the Unicorn</h1>
-  <button class="big" id="play" aria-label="play">&#9654;</button>
+  <button class="big" id="play" aria-label="play"></button>
 </div>
 
 <div class="screen hide" id="map">
@@ -108,17 +127,17 @@
 <div class="screen clear hide" id="end">
   <div id="sticker"></div>
   <div class="row">
-    <button class="small" id="toMap" aria-label="map">&#127968;</button>
-    <button class="big" id="next" aria-label="next level">&#9654;</button>
+    <button class="small" id="toMap" aria-label="map"></button>
+    <button class="big" id="next" aria-label="next level"></button>
   </div>
 </div>
 
 <div class="screen hide" id="pick">
   <div class="row" id="pickrow"></div>
-  <button class="big" id="pickgo" aria-label="go">&#9654;</button>
+  <button class="big" id="pickgo" aria-label="go"></button>
 </div>
 
-<div class="screen hide" id="rotate">&#128260;</div>
+<div class="screen hide" id="rotate" role="status" aria-label="Turn your device sideways"><span lang="he" dir="rtl">סובבי את המסך</span></div>
 
 <script src="lines.js"></script>
 <script src="game.js?v=5"></script>

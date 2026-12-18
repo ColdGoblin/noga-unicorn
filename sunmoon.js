@@ -15,8 +15,8 @@
   const SUN = { y: 190, r: 62 };
   const HIGH = 60, NEAR = 450;
 
-  let Q = [], night = false, dark = 0, note = '', noteT = 0, idle = 0, help = 0, lastX = 0;
-  const tell = t => { note = t; noteT = 360; window.levelSay && levelSay(t); };
+  let Q = [], night = false, dark = 0, idle = 0, help = 0, lastX = 0;
+  const tell = FLOWERS.say;
   const current = () => Q.find(q => !q.done);
   const near = q => q && p.x > q.x - NEAR && p.x < q.x + 420 + 60;
   const open = s => (s[2] === 'night') === night;
@@ -26,7 +26,6 @@
   function flip() { night = !night; idle = 0; help = 0; sfx.sup(); burst(camX + VW / 2, camY + SUN.y, 16, RB, 'star'); }
 
   function step(dt) {
-    if (noteT > 0) noteT -= dt;
     dark += ((night ? 1 : 0) - dark) * Math.min(1, 0.08 * dt);
     const q = current();
     if (!near(q)) {
@@ -58,11 +57,15 @@
   function pic(name, x, y, w, h, fallback) { if (ART[name]) ctx.drawImage(ART[name], x - w / 2, y - h / 2, w, h); else fallback(); }
   function disc(x, y, r, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
   function oval(x, y, rx, ry, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.fill(); }
-  function word(t, x, y, size) { ctx.font = 'bold ' + size + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl'; ctx.lineWidth = size / 5; ctx.strokeStyle = '#2a1a4a'; ctx.strokeText(t, x, y); ctx.fillStyle = '#fff'; ctx.fillText(t, x, y); }
 
+  stageSprites(IDX, {
+    flowerStream: 'fairyqueen/stream.png',
+    gardenBee: 'storybook/bee.webp',
+    flowerStep: 'storybook/flower-step.webp'
+  });
   function bloom(s, q, g) {
     const w = s[1] - s[0], x = q.x + s[0] + w / 2 - camX, y = g - HIGH + 10, on = open(s), moon = s[2] === 'night';
-    ctx.fillStyle = '#3f9a45'; ctx.fillRect(x - 5, y, 10, g - y + 40);
+    if (IMG.flowerStep) ctx.drawImage(IMG.flowerStep, x - 22, y, 44, g - y + 30);
     if (on && moon) disc(x, y, w * 0.62, 'rgba(150,230,255,' + (0.3 + 0.08 * Math.sin(T * 0.1)) + ')');
     pic((moon ? 'night' : 'day') + 'flower_' + (on ? 'open' : 'closed'), x, y, w, on ? 70 : 90, () => {
       if (on) {
@@ -73,7 +76,7 @@
         oval(x, y + 18, 28, 12, '#2f7a45');
       }
     });
-    word(moon ? '🌙' : '☀️', x, y + 44, 22);
+    spriteAt(ART[moon ? 'moon_button' : 'sun_button'], x, y + 44, 32);
   }
 
   function drawAll() {
@@ -82,19 +85,16 @@
     Q.forEach(q => {
       const X = q.x - camX;
       if (X < -600 || X > VW + 600) return;
-      ctx.fillStyle = '#1d3f6e'; ctx.fillRect(X + 10, g, 400, 90);
+      if (IMG.flowerStream) ctx.drawImage(IMG.flowerStream, X - 14, g - 18, 452, 125);
       q.spans.forEach(s => bloom(s, q, g));
     });
     const q = current();
     if (!near(q)) return;
     const x = VW / 2, y = SUN.y;
     if (help >= 2 && blocker(q)) disc(x, y, SUN.r + 16 + 6 * Math.sin(T * 0.12), 'rgba(255,230,90,0.75)');
-    pic(night ? 'moon_button' : 'sun_button', x, y, SUN.r * 2, SUN.r * 2, () => {
-      disc(x, y, SUN.r, night ? '#38407e' : '#ffe58a');
-      word(night ? '🌙' : '☀️', x, y, 70);
-    });
-    if (help >= 1) word('🐝', x + 100 + 14 * Math.sin(T * 0.2), y + 10 * Math.cos(T * 0.27), 42);
-    if (noteT > 0 && note) word(note, VW / 2, 90, 32);
+    spriteAt(ART[night ? 'moon_button' : 'sun_button'], x, y, SUN.r * 2);
+    if (help >= 1) spriteAt(IMG.gardenBee, x + 100 + 14 * Math.sin(T * 0.2), y + 10 * Math.cos(T * 0.27), 59);
+
   }
 
   const here = () => mode === 'play' && li === IDX;
@@ -103,7 +103,7 @@
     const r = _start.apply(this, arguments);
     if (i === IDX) {
       Q = CROSSINGS.map(d => Object.assign({ done: false, met: false }, d));
-      night = false; dark = 0; note = ''; noteT = 0; idle = 0; help = 0; lastX = p.x;
+      night = false; dark = 0; idle = 0; help = 0; lastX = p.x;
       L.logs = (L.logs || []).filter(l => !CROSSINGS.some(d => l.x > d.x - 200 && l.x < d.x + 620));
       if (resume) Q.forEach(q => { if (q.x < p.x - 20) { q.done = true; q.met = true; } });
     }

@@ -18,14 +18,14 @@
   const QUEEN = 12060, GATE = 11900, NEAR_FROM = 11760;
   const BTN = { y: 235, gap: 170, r: 66 };
   const btnX = i => VW / 2 + (i - 1) * BTN.gap;
-  const SEEDS = [['sunflower', '🌻', 'חמנית'], ['lily', '🪷', 'נופר'], ['puff', '🌬️', 'סביון']];
+  const SEEDS = [['sunflower', 'seed_sunflower', 'חמנית'], ['lily', 'seed_lily', 'נופר'], ['puff', 'seed_puff', 'סביון']];
   const MIXERS = [['red', '#ff4048', 'אדום'], ['yellow', '#ffd820', 'צהוב'], ['blue', '#3a78f0', 'כחול']];
   const PURPLE = '#9a4ce0';
   /* bee 0 and 1: wrong seed in patch 1 (stream) and patch 3 (gap). bee 2: under a leaf. */
   const BEES = [{ x: 3330, patch: 1 }, { x: 6130, patch: 3 }, { x: 8500, patch: -1 }];
 
-  let picks = [], step = 0, held = null, open = 0, idle = 0, help = 0, met = false, note = '', noteT = 0, lastX = 0;
-  const tell = t => { note = t; noteT = 360; window.levelSay && levelSay(t); };
+  let picks = [], step = 0, held = null, open = 0, idle = 0, help = 0, met = false, noteT = 0, lastX = 0;
+  const tell = t => { noteT = 360; FLOWERS.say(t); };
   const wantPick = () => PICKS.findIndex((d, i) => picks[i] === undefined && p.x > d.x - 200 && p.x < d.x + 60 && (i < 2 || MIX.woken() >= 3));
   const queenNear = () => step < 3 && p.x > NEAR_FROM && p.x < QUEEN + 300 && wantPick() < 0;
 
@@ -82,8 +82,14 @@
   }
 
   const ART = {};
-  ['queenbloom_closed', 'queenbloom_open', 'bouquet_1', 'bouquet_2', 'bouquet_3', 'bouquet_4', 'bouquet_5', 'bouquet_6', 'vase', 'baby_bee_sleep'].forEach(n => {
+  ['queenbloom_closed', 'queenbloom_open', 'bouquet_1', 'bouquet_2', 'bouquet_3', 'bouquet_4', 'bouquet_5', 'bouquet_6', 'vase', 'baby_bee_sleep', 'soil', 'seed_sunflower', 'seed_lily', 'seed_puff', 'sun_button', 'moon_button', 'sunflower', 'mixflower_red', 'mixflower_blue', 'mixflower_yellow'].forEach(n => {
     const im = new Image(); im.onload = () => { ART[n] = im; }; lazyArt(IDX, () => { im.src = 'art/flowers/' + n + '.png'; });
+  });
+  stageSprites(IDX, {
+    gardenBee: 'storybook/bee.webp',
+    flowerWall: 'storybook/wall.webp',
+    flowerStep: 'storybook/flower-step.webp',
+    paintedButterfly: 'fairyqueen/butterfly.png'
   });
   function pic(name, x, y, w, h, fallback) { if (ART[name]) ctx.drawImage(ART[name], x - w / 2, y - h / 2, w, h); else fallback(); }
   function disc(x, y, r, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
@@ -103,17 +109,19 @@
     BEES.forEach((b, i) => {
       const x = b.x - camX, y = G - camY - 30;
       if (x < -80 || x > VW + 80) return;
-      if (found(i)) { pic('baby_bee_sleep', x, y - 8, 54, 54, () => word('🐝', x, y - 8, 34)); word('z', x + 26, y - 38 - 4 * Math.sin(T * 0.07), 22); }
-      if (b.patch < 0) { oval(x, found(i) ? y + 18 : y, 44, 18, '#3f9a45'); oval(x, found(i) ? y + 18 : y, 34, 3, '#8fd070'); if (!found(i)) word('z', x + 30, y - 24 - 4 * Math.sin(T * 0.07), 18); }
+      if (found(i)) spriteAt(ART.baby_bee_sleep, x, y - 8, 54);
+      if (b.patch < 0) spriteAt(ART.soil, x, y + 13, 94, 56);
     });
   }
 
   function drawQueen() {
     const X = QUEEN - camX, g = G - camY, top = g - 300;
     if (X < -900 || X > VW + 900) return;
-    ctx.fillStyle = '#9b8f86'; ctx.fillRect(X - 55, top + 40, 150, 260);
-    ctx.fillStyle = '#b9ada2'; for (let y = top + 55; y < g - 20; y += 42) ctx.fillRect(X - 45, y, 130, 14);
-    if (step >= 1) { ctx.fillStyle = '#3f9a45'; ctx.fillRect(X - 96, top + 40, 10, 260); for (let i = 0; i < 5; i++) oval(X - 91 + (i % 2 ? 24 : -24), g - 40 - i * 52, 30, 11, '#52b34e'); head(X - 91, top + 40, 22, '#ffc414'); }
+    if (IMG.flowerWall) ctx.drawImage(IMG.flowerWall, X - 55, top + 40, 150, 260);
+    if (step >= 1) {
+      if (IMG.flowerStep) ctx.drawImage(IMG.flowerStep, X - 121, top + 42, 64, 261);
+      spriteAt(ART.sunflower, X - 91, top + 43, 94, 112);
+    }
     if (open > 0.5) pic('queenbloom_open', X + 20, top - 40, 260, 230, () => { head(X + 20, top - 40, 70 * open, PURPLE); head(X + 20, top - 40, 34 * open, '#ff9fd0'); });
     else pic('queenbloom_closed', X + 20, top - 10, 130, 130, () => { oval(X + 20, top - 10, 46, 62, step >= 2 ? '#8d6aa8' : '#b8aec0'); oval(X + 20, top + 36, 56, 20, '#2f7a45'); word('z', X + 80, top - 60 - 5 * Math.sin(T * 0.07), 30); });
     if (step === 3) {
@@ -121,7 +129,7 @@
       for (let i = 0; i < 16; i++) {
         const a = i / 16 * Math.PI * 2, hx = 16 * Math.pow(Math.sin(a), 3), hy = 13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a);
         const x = X - 280 + hx * 9 * open, y = g - 330 - hy * 9 * open + 5 * Math.sin(T * 0.1 + i), f = 0.5 + 0.5 * Math.abs(Math.sin(T * 0.25 + i));
-        oval(x - 8 * f, y, 9 * f, 11, COLOURS[i % 5]); oval(x + 8 * f, y, 9 * f, 11, COLOURS[i % 5]);
+        ctx.save(); ctx.translate(x, y); ctx.scale(f, 1); spriteAt(IMG.paintedButterfly, 0, 0, 27); ctx.restore();
       }
       vase(X - 280, g - 45);
     }
@@ -135,26 +143,26 @@
     }
     if (!queenNear()) return;
     /* three picture goals beside the bud, each ticked when done */
-    ['🌻', '☀️', ''].forEach((icon, i) => {
+    ['seed_sunflower', 'sun_button', 'queenbloom_closed'].forEach((icon, i) => {
       const x = VW - 70, y = 230 + i * 74;
-      disc(x, y, 32, i === step ? '#fff6a8' : '#fff6dc');
-      if (icon) word(icon, x, y, 34); else disc(x, y, 18, PURPLE);
-      if (i < step) word('✅', x + 24, y + 18, 26);
+      ctx.globalAlpha = i === step || i < step ? 1 : .48;
+      spriteAt(ART[icon], x, y, i === step ? 62 : 51);
+      ctx.globalAlpha = 1;
+      if (i < step) spriteAt(IMG.ui_check, x + 24, y + 18, 32);
     });
     const glow = help >= 2, ring = (x, y, r) => disc(x, y, r + 14 + 6 * Math.sin(T * 0.12), 'rgba(255,230,90,0.75)');
     if (step === 1) {
       if (glow) ring(VW / 2, BTN.y, BTN.r);
-      disc(VW / 2, BTN.y, BTN.r, '#38407e'); word('🌙', VW / 2, BTN.y, 68);
+      spriteAt(ART.moon_button, VW / 2, BTN.y, BTN.r * 2);
     } else (step === 0 ? SEEDS : MIXERS).forEach((s, n) => {
       const x = btnX(n);
       if (glow && (step === 0 ? n === 0 : s[0] !== 'yellow' && s[0] !== held)) ring(x, BTN.y, BTN.r);
-      disc(x, BTN.y, BTN.r, '#fff6dc');
-      if (step === 0) word(s[1], x, BTN.y - 10, 52); else head(x, BTN.y - 10, 24, s[1]);
+      spriteAt(ART[step === 0 ? s[1] : 'mixflower_' + s[0]], x, BTN.y - 12, 110);
       word(s[2], x, BTN.y + 44, 22);
     });
     if (step === 2) {
       const i = MIXERS.findIndex(m => m[0] === held), bx = (i < 0 ? btnX(0) - 120 : btnX(i) + 40) + 8 * Math.sin(T * 0.2);
-      word('🐝', bx, BTN.y - 52, 46);
+      spriteAt(IMG.gardenBee, bx, BTN.y - 52, 62);
       if (held) disc(bx + 22, BTN.y - 28, 14, MIXERS[i][1]);
     }
   }
@@ -185,7 +193,7 @@
   startLevel = function (i, party, resume) {
     const r = _start.apply(this, arguments);
     if (i === IDX) {
-      picks = []; step = 0; held = null; open = 0; idle = 0; help = 0; met = false; note = ''; noteT = 0; lastX = p.x;
+      picks = []; step = 0; held = null; open = 0; idle = 0; help = 0; met = false; noteT = 0; lastX = p.x;
       L.logs = (L.logs || []).filter(l => !PICKS.some(d => l.x > d.x - 200 && l.x < d.x + 150) && !(l.x > NEAR_FROM - 200 && l.x < QUEEN + 300));
       if (resume) { PICKS.forEach((d, n) => { if (d.x < p.x - 20) picks[n] = (store.draft || [])[n] ?? d.opts[0]; }); if (p.x > GATE + 20) { step = 3; open = 1; } }
       else { store.draft = []; keep(); }
@@ -221,7 +229,7 @@
     ctx.save(); ctx.setTransform(S, 0, 0, S, 0, 0);
     if (queenNear() && step < 2) { ctx.fillStyle = 'rgba(14,16,60,0.45)'; ctx.fillRect(0, 0, VW, 2000); }
     drawQueen(); drawBees(); drawChoices();
-    if (noteT > 0 && note) word(note, VW / 2, 130, 32);
+    FLOWERS.paintMessage();
     ctx.restore();
   };
 

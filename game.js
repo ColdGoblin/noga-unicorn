@@ -2316,11 +2316,11 @@ function drawStations(){
 }
 function drawPocket(){
   drawBag();
-  if (!L.carry) return; const x0 = bonus.length ? 220 : 18, y0 = bonus.length ? 98 : 98, w = 56 + 4 * 56;
-  rr(x0, y0, w, 54, 27, 'rgba(255,255,255,.78)');
-  for (let i = 0; i < 4; i++) circ(x0 + 78 + i * 56, y0 + 27, 22, 'rgba(176,64,154,.14)');
+  if (!L.carry) return;
+  const x0 = bonus.length ? 220 : 18, y0 = 98;
+  const grp = pocketGroups();
+  rr(x0, y0, 56 + grp.length * 56, 54, 27, 'rgba(255,255,255,.78)');
   spriteAt(IMG.storybook_satchel, x0 + 28, y0 + 29, 48);
-  const grp = pocketGroups();      // same kind = one slot with a small count dot
   grp.forEach((q, i) => { const it = q.it; ctx.save(); ctx.translate(x0 + 78 + i * 56, y0 + 27 + Math.sin(T * 0.1 + i) * 2); ctx.save(); ctx.scale(0.44, 0.44); drawItem(it.kind || L.collect, 0, 0, it.col, 0); ctx.restore();
     if (q.n > 1) { circ(15, 14, 11, '#b0409a'); ctx.fillStyle = '#fff'; ctx.font = 'bold 15px "Comic Sans MS", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(q.n), 15, 15); } ctx.restore(); });
 }

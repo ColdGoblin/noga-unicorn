@@ -57,6 +57,10 @@
       if (!held || !WANTS[woken].mix.includes(held)) held = WANTS[woken].mix[0];
       tell('זמזום לקח טיפה ראשונה. את הטיפה השנייה את בוחרת!');
     }
+    if (idle > 2100 && oops <= 0) {      // never stuck: the second drop too
+      if (!held || !WANTS[woken].mix.includes(held)) held = WANTS[woken].mix[0];
+      tapFlower(WANTS[woken].mix.find(c => c !== held));
+    }
   }
 
   const ART = {};
@@ -134,6 +138,10 @@
       }
       word(f.name, x, y + 48, 22);
     });
+    if (help >= 2) {
+      const n = FLOWER.findIndex(f => WANTS[woken].mix.includes(f.k) && f.k !== held);
+      spriteAt(IMG.icon_tap, btnX(n) + 30, BTN.y + 66 + 8 * Math.sin(T * 0.15), 80);
+    }
     /* Zimzum waits beside the flowers, or sits on the one it took a drop from */
     const i = FLOWER.findIndex(f => f.k === held);
     const bx = (i < 0 ? btnX(0) - 120 : btnX(i) + 38) + 8 * Math.sin(T * 0.2), by = BTN.y - 50 + 7 * Math.cos(T * 0.27);

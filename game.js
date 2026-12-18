@@ -42,7 +42,7 @@ try { if (!localStorage.getItem(RESET_FLAG2)) { const old = localStorage.getItem
 try { localStorage.removeItem('nogaUnicorn1'); } catch (e) {}
 let save = { done: [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false], dance: false, sup: false, half: {} };
 try { const o = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
-  if (o && Array.isArray(o.done)) { save.done = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].map(i => !!o.done[i]); save.sup = !!o.sup; if (o.half && typeof o.half === 'object') Object.keys(o.half).forEach(k => { const h = o.half[k]; if (+k >= 0 && +k < 18 && h && Array.isArray(h.it)) save.half[k] = { it: h.it.filter(Number.isInteger).slice(0, 60), bn: Math.max(0, h.bn | 0) }; }); if (o.secrets && typeof o.secrets === 'object') { save.secrets = {}; for (let i = 0; i < 18; i++) if (Array.isArray(o.secrets[i])) save.secrets[i] = o.secrets[i].filter(Number.isInteger).slice(0, 3); } if (Array.isArray(o.bag)) save.bag = o.bag.filter(k => typeof k === 'string').slice(0, 20); if (Array.isArray(o.party)) save.party = o.party.filter(k => typeof k === 'string').slice(0, 2); } } catch (e) {}
+  if (o && Array.isArray(o.done)) { save.done = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].map(i => !!o.done[i]); save.sup = !!o.sup; if (o.half && typeof o.half === 'object') Object.keys(o.half).forEach(k => { const h = o.half[k]; if (+k >= 0 && +k < 21 && h && Array.isArray(h.it)) save.half[k] = { it: h.it.filter(Number.isInteger).slice(0, 60), bn: Math.max(0, h.bn | 0) }; }); if (o.secrets && typeof o.secrets === 'object') { save.secrets = {}; for (let i = 0; i < 18; i++) if (Array.isArray(o.secrets[i])) save.secrets[i] = o.secrets[i].filter(Number.isInteger).slice(0, 3); } if (Array.isArray(o.bag)) save.bag = o.bag.filter(k => typeof k === 'string').slice(0, 20); if (Array.isArray(o.party)) save.party = o.party.filter(k => typeof k === 'string').slice(0, 2); } } catch (e) {}
 /* one-time progress reset, 21 Nov 2026 (owner request, after the stage expansion and the bigger Love Party): everyone starts the stages from the beginning ONCE. The flag below is stored in the browser, so later visits keep their progress. Friends she picked (save.party), music and language are kept. */
 const RESET_FLAG = 'nogaReset20261121';
 try { if (!localStorage.getItem(RESET_FLAG)) { save.done = save.done.map(() => false); save.half = {}; save.sup = false; localStorage.setItem(RESET_FLAG, '1'); localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } } catch (e) {}
@@ -2064,7 +2064,11 @@ function drawItem(kind, x, y, col, t){
   else if (kind === 'petal') { ctx.rotate(Math.sin(t * 0.7) * 0.4); ctx.fillStyle = '#ff8fc7'; ctx.beginPath(); ctx.moveTo(0, -30); ctx.bezierCurveTo(30, -12, 22, 26, 0, 30); ctx.bezierCurveTo(-22, 26, -30, -12, 0, -30); ctx.fill(); ell(-5, -4, 5, 12, '#ffc4e2', 0.2); }
   ctx.restore();
 }
+let marshPic = null;
 function drawPlat(pl){
+  if (pl.kind === 'marsh' && IMG.prop_cloud) {
+    if (!marshPic) { const b = PB.cloud; marshPic = document.createElement('canvas'); marshPic.width = b[2]; marshPic.height = b[3]; const c = marshPic.getContext('2d'); c.drawImage(IMG.prop_cloud, b[0], b[1], b[2], b[3], 0, 0, b[2], b[3]); c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(255,150,200,.38)'; c.fillRect(0, 0, b[2], b[3]); }
+    const dw = pl.w * 1.2; ctx.drawImage(marshPic, pl.x + pl.w / 2 - dw / 2, pl.top - 12, dw, dw * marshPic.height / marshPic.width * .82); return; }
   if (pl.vine && art('branch_vine', pl.x + pl.w / 2, pl.top - 30 + pl.w * 1.3 * 81 / 176, pl.w * 1.3)) return;
   const x = pl.x, y = pl.top, w = pl.w;
   const pim = IMG[pl.kind === 'bigbubble' ? 'item_bigbubble' : 'prop_' + pl.kind], pb = PB[pl.kind];

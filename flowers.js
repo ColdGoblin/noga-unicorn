@@ -114,6 +114,7 @@
     if (!q) return;
     if (p.x > q.x + FROM) { p.x = q.x + FROM; p.vx = 0; }              // soft gate: waits for the puzzle, never sends her back
     if (Math.abs(p.x - q.x) < 450) { if (!q.met) { q.met = true; tell(q.say); } idle += dt; }
+    if (!q.gag && choosing(q) && (idle > 1800 || q.fails >= 4)) plant(q, q.fits[0]);      // never stuck: Zimzum plants it
   }
 
   function pic(name, x, y, w, h, fallback) { if (ART[name]) ctx.drawImage(ART[name], x - w / 2, y - h / 2, w, h); else fallback(); }
@@ -183,6 +184,7 @@
       spriteAt(ART[s.art], x, y - 9, 117);
       word(s.name, x, y + 43, 24);
     });
+    if (q.fails >= 2 || idle > 900) spriteAt(IMG.icon_tap, btnX(SEEDS.findIndex(s => s.k === q.fits[0])) + 30, BTN.y + 68 + 8 * Math.sin(T * 0.15), 80);
   }
 
   function drawWorld() {

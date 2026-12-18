@@ -48,6 +48,8 @@
       glow.addColorStop(1, 'rgba(255,244,156,0)');
       ctx.fillStyle = glow;
       ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+      ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(x, y, radius * .72, 0, 7); ctx.stroke();
+      ctx.strokeStyle = '#c04fa8'; ctx.lineWidth = 3; ctx.stroke();
     }
     ctx.drawImage(image, x - width / 2, y - h / 2, width, h);
   }
@@ -74,16 +76,17 @@
   showButtons = function () {
     buttons.apply(this, arguments);
     document.body.classList.toggle('fairy-stage', level.here());
-    if (!level.here()) {
-      repeat.disabled = true;
+    if (!level.here()) repeat.disabled = true;
+    if (!level.here() && !ended()) {
       wanted = null;
       backdrop = null;
     }
   };
 
   const world = drawWorld;
+  const ended = () => mode === 'end' && li === level.index;
   drawWorld = function () {
-    if (!level.here()) return world.apply(this, arguments);
+    if (!level.here() && !ended()) return world.apply(this, arguments);
     const key = keys[p.x < 2200 ? 0 : p.x < 5220 ? 1 : 2];
     background(key);
     if (backdrop) ctx.drawImage(backdrop.image, 0, 0, VW, VH);

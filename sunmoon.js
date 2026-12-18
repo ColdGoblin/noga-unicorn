@@ -36,8 +36,9 @@
       if (s && p.x >= q.x + s[0]) { p.x = q.x + s[0] - 1; p.vx = 0; }
       if (s) idle += dt; else idle = 0;
       if (help < 1 && idle > 450) { help = 1; tell(q.say); }
-      if (help < 2 && idle > 900) { help = 2; tell('תלחצי על השמש.'); }
+      if (help < 2 && idle > 900) { help = 2; tell(night ? 'תלחצי על השמש.' : q.say); }
       if (idle > 1500 && q === Q[2] && night && lastX < q.x) { flip(); tell('זמזום עשה יום. את ההחלפה הבאה את עושה!'); }
+      if (s && idle > 1800) flip();      // never stuck: Zimzum switches it
       if (p.x >= q.x + 420) { q.done = true; progress(); }
     }
     lastX = p.x;
@@ -92,7 +93,8 @@
     if (!near(q)) return;
     const x = VW / 2, y = SUN.y;
     if (help >= 2 && blocker(q)) disc(x, y, SUN.r + 16 + 6 * Math.sin(T * 0.12), 'rgba(255,230,90,0.75)');
-    spriteAt(ART[night ? 'moon_button' : 'sun_button'], x, y, SUN.r * 2);
+    spriteAt(ART[night ? 'sun_button' : 'moon_button'], x, y, SUN.r * 2);
+    if (help >= 2 && blocker(q)) spriteAt(IMG.icon_tap, x + 36, y + 64 + 8 * Math.sin(T * 0.15), 80);
     if (help >= 1) spriteAt(IMG.gardenBee, x + 100 + 14 * Math.sin(T * 0.2), y + 10 * Math.cos(T * 0.27), 59);
 
   }

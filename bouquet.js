@@ -24,12 +24,13 @@
   /* bee 0 and 1: wrong seed in patch 1 (stream) and patch 3 (gap). bee 2: under a leaf. */
   const BEES = [{ x: 3330, patch: 1 }, { x: 6130, patch: 3 }, { x: 8500, patch: -1 }];
 
-  let picks = [], step = 0, held = null, open = 0, idle = 0, help = 0, met = false, noteT = 0, lastX = 0;
+  let picks = [], step = 0, held = null, open = 0, idle = 0, help = 0, met = false, noteT = 0, lastX = 0, waitPick = 0;
   const tell = t => { noteT = 360; FLOWERS.say(t); };
   const wantPick = () => PICKS.findIndex((d, i) => picks[i] === undefined && p.x > d.x - 200 && p.x < d.x + 60 && (i < 2 || MIX.woken() >= 3));
   const queenNear = () => step < 3 && p.x > NEAR_FROM && p.x < QUEEN + 300 && wantPick() < 0;
 
   function choose(i, n) {
+    waitPick = 0;
     picks[i] = PICKS[i].opts[n]; store.draft = picks.slice(); keep(); progress();
     sfx.sup(); burst(p.x, p.y - 120, 24, RB, 'star'); tell('איזה פרח יפה! הוא נכנס לזר');
   }
@@ -59,9 +60,11 @@
     PICKS.forEach((d, i) => {
       if (picks[i] === undefined && lastX <= d.x && p.x > d.x && p.x < d.x + 120) { p.x = d.x; p.vx = 0; }
     });
+    if (wantPick() >= 0) { waitPick += dt; if (waitPick > 1500) choose(wantPick(), 1); }
     if (wantPick() >= 0 && noteT <= 0) tell('בחרי פרח לזר שלך');
     if (step < 3 && p.x > GATE) { p.x = GATE; p.vx = 0; }              // waits for the Queen Bloom
     if (step === 3) open = Math.min(1, open + dt / 150);
+    if (step === 3 && p.x > L.friend.x + 100) { p.x = L.friend.x + 100; p.vx = 0; }      // she cannot walk past the friend she has to dance with
     lastX = p.x;
     const q = FLOWERS.puzzles();
     BEES.forEach((b, i) => { if (b.patch >= 0 && q[b.patch] && q[b.patch].gag) findBee(i); });
@@ -71,6 +74,11 @@
     const hint = ['איזה זרע נשתול כדי לטפס?', 'תלחצי על השמש.', 'איזה צבע הניצן רוצה?'][step];
     if (help < 1 && idle > 450) { help = 1; tell(hint); }
     if (help < 2 && idle > 900) { help = 2; tell(hint); }
+    if (idle > 1800) {      // never stuck: Zimzum does this step
+      if (step === 0) tapQueen(0); else if (step === 1) advance('בוקר! עכשיו הצבע של הניצן');
+      else { if (!held || held === 'yellow') held = 'red'; tapQueen(held === 'red' ? 2 : 0); }
+      return;
+    }
     if (help < 3 && idle > 1500 && step === 2) { help = 3; held = held === 'blue' ? 'blue' : 'red'; tell('זמזום לקח טיפה ראשונה. את הטיפה השנייה את בוחרת!'); }
   }
 
@@ -139,6 +147,7 @@
     const w = wantPick();
     if (w >= 0) {
       PICKS[w].opts.forEach((k, n) => { disc(btnX(n), BTN.y, BTN.r, '#fff6dc'); stem(k, btnX(n), BTN.y + 4, 1.15); });
+      if (waitPick > 900) spriteAt(IMG.icon_tap, btnX(1) + 30, BTN.y + 68 + 8 * Math.sin(T * 0.15), 80);
       return;
     }
     if (!queenNear()) return;
@@ -153,13 +162,17 @@
     const glow = help >= 2, ring = (x, y, r) => disc(x, y, r + 14 + 6 * Math.sin(T * 0.12), 'rgba(255,230,90,0.75)');
     if (step === 1) {
       if (glow) ring(VW / 2, BTN.y, BTN.r);
-      spriteAt(ART.moon_button, VW / 2, BTN.y, BTN.r * 2);
+      spriteAt(ART.sun_button, VW / 2, BTN.y, BTN.r * 2);
     } else (step === 0 ? SEEDS : MIXERS).forEach((s, n) => {
       const x = btnX(n);
       if (glow && (step === 0 ? n === 0 : s[0] !== 'yellow' && s[0] !== held)) ring(x, BTN.y, BTN.r);
       spriteAt(ART[step === 0 ? s[1] : 'mixflower_' + s[0]], x, BTN.y - 12, 110);
       word(s[2], x, BTN.y + 44, 22);
     });
+    if (glow) {
+      const n = step === 0 ? 0 : step === 1 ? 1 : held === 'red' ? 2 : 0;
+      spriteAt(IMG.icon_tap, btnX(n) + 30, BTN.y + 68 + 8 * Math.sin(T * 0.15), 80);
+    }
     if (step === 2) {
       const i = MIXERS.findIndex(m => m[0] === held), bx = (i < 0 ? btnX(0) - 120 : btnX(i) + 40) + 8 * Math.sin(T * 0.2);
       spriteAt(IMG.gardenBee, bx, BTN.y - 52, 62);
@@ -193,7 +206,7 @@
   startLevel = function (i, party, resume) {
     const r = _start.apply(this, arguments);
     if (i === IDX) {
-      picks = []; step = 0; held = null; open = 0; idle = 0; help = 0; met = false; noteT = 0; lastX = p.x;
+      waitPick = 0; picks = []; step = 0; held = null; open = 0; idle = 0; help = 0; met = false; noteT = 0; lastX = p.x;
       L.logs = (L.logs || []).filter(l => !PICKS.some(d => l.x > d.x - 200 && l.x < d.x + 150) && !(l.x > NEAR_FROM - 200 && l.x < QUEEN + 300));
       if (resume) { PICKS.forEach((d, n) => { if (d.x < p.x - 20) picks[n] = (store.draft || [])[n] ?? d.opts[0]; }); if (p.x > GATE + 20) { step = 3; open = 1; } }
       else { store.draft = []; keep(); }

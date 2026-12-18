@@ -1572,8 +1572,15 @@ function drawWorldThings(){
     if (!o.used && Math.abs(p.x - x) < 500) { ctx.strokeStyle = 'rgba(255,240,120,.95)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(x, G - POP_Y[o.kind], 62 + Math.sin(T * 0.25) * 6, 0, 7); ctx.stroke(); } });
   gusts.forEach(g => { const x = g.x - 20, y = G - 200; ctx.fillStyle = '#a8744a'; ctx.fillRect(x - 5, y, 10, 200); const im = IMG.nw_vane; if (im) { ctx.save(); ctx.translate(x, y); if (g.dir < 0) ctx.scale(-1, 1); ctx.drawImage(im, -56, -56, 112, 112); ctx.restore(); } else circ(x, y, 34, '#ffa64d');
     if (g.dir < 0) { ctx.strokeStyle = 'rgba(255,240,120,.95)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(x, y, 66 + Math.sin(T * 0.25) * 6, 0, 7); ctx.stroke(); }
-    ctx.strokeStyle = g.dir < 0 ? 'rgba(255,255,255,.95)' : 'rgba(190,255,205,.95)'; ctx.lineWidth = 7; ctx.lineCap = 'round';
-    for (let i = 0; i < 7; i++) { const q = ((T * 5 * g.dir + i * 97) % g.w + g.w) % g.w, wx = g.x + q, wy = G - 40 - (i * 37) % 150; ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx + 42, wy); ctx.moveTo(wx + (g.dir < 0 ? 0 : 42) - g.dir * 14, wy - 12); ctx.lineTo(wx + (g.dir < 0 ? 0 : 42), wy); ctx.lineTo(wx + (g.dir < 0 ? 0 : 42) - g.dir * 14, wy + 12); ctx.stroke(); } });
+    for (let i = 0; i < 7; i++) {
+      const q = ((T * 5 * g.dir + i * 97) % g.w + g.w) % g.w;
+      ctx.save();
+      ctx.translate(g.x + q, G - 40 - (i * 37) % 150);
+      ctx.scale(g.dir, 1);
+      spriteAt(IMG['storybook_trail-leaf'], 0, 0, 58, 31);
+      ctx.restore();
+    }
+  });
   haz.forEach(h => { if (h.off || h.hx < camX - 100 || h.hx > camX + VW + 100) return; const x = h.hx, y = G - 30;
     if (art('haz_' + h.kind, x, h.kind === 'jelly' ? G - 4 + Math.sin(T * 0.08 + h.x) * 8 : G + 2, h.kind === 'puddle' || h.kind === 'cloud' ? 104 : h.kind === 'jelly' ? 78 : 92)) return;
     if (h.kind === 'jelly') { const by = y - 14 + Math.sin(T * 0.08 + h.x) * 8; ell(x, by, 36, 28, '#c58aff'); for (let i = -2; i <= 2; i++) rr(x + i * 13 - 3, by + 16, 6, 26, 3, '#a66be0'); }
@@ -2318,11 +2325,30 @@ function drawPocket(){
     if (q.n > 1) { circ(15, 14, 11, '#b0409a'); ctx.fillStyle = '#fff'; ctx.font = 'bold 15px "Comic Sans MS", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(q.n), 15, 15); } ctx.restore(); });
 }
 
-/* round 13: picture goals. Noga cannot read numbers, so every counter is a picture: up to 6 dots that light up one by one, or a tube that fills with gold; green with a tick when done */
-function goalBar(x, y, w, n, of){ const full = n >= of, h = 24;
-  if (of <= 6) { const d = Math.min(24, w / of), r = d * 0.45; for (let i = 0; i < of; i++) { const cx = x + d * (i + 0.5); circ(cx, y, r, i < n ? (full ? '#5cc96a' : '#ffc928') : 'rgba(176,64,154,.38)'); if (i < n) circ(cx - r * 0.3, y - r * 0.3, r * 0.3, 'rgba(255,255,255,.6)'); } }
-  else { const k = clamp(of ? n / of : 1, 0, 1); rr(x, y - h / 2, w, h, h / 2, 'rgba(176,64,154,.3)'); if (k > 0) { const fw = Math.max(h, w * k); rr(x, y - h / 2, fw, h, h / 2, full ? '#5cc96a' : '#ffc928'); if (fw > 16) rr(x + 6, y - h / 2 + 4, fw - 12, 6, 3, 'rgba(255,255,255,.55)'); } }
-  if (full) tick(x + w + 16, y); }
+/* Each missing object has a painted mark. Completed groups leave the counter. */
+function goals(){
+  const result = groups().map(g => ({ ...g, missing: g.n - g.got }));
+  if (bonus.length && L.need) result.push({ kind: 'star', missing: Math.max(0, L.need - bonusN) });
+  return result.filter(g => g.missing > 0);
+}
+function goalPictures(list, x, y, maxWidth, limit){
+  const total = list.reduce((n, g) => n + g.missing, 0);
+  if (!total) return;
+  const spacing = Math.min(limit, maxWidth / total);
+  const width = total * spacing + 16;
+  rr(x, y, width, limit + 10, 19, 'rgba(255,255,255,.87)');
+  let at = x + 8 + spacing / 2;
+  for (const g of list) {
+    for (let i = 0; i < g.missing; i++) {
+      ctx.save();
+      ctx.translate(at, y + (limit + 10) / 2);
+      ctx.scale(spacing / 100, spacing / 100);
+      drawItem(g.kind, 0, 0, g.col, 0);
+      ctx.restore();
+      at += spacing;
+    }
+  }
+}
 function tick(x, y){ spriteAt(IMG.ui_check, x, y, 34); }
 
 /* small counters for the little games (what she has done / has to do) */
@@ -2331,12 +2357,19 @@ function drawChips(){
   let cx = 18, nc = 0; const cy = 162;
   sts.forEach(st => { if (st.done || nc >= 3 || (!(st.n > 0) && chipFar(st)) || !(st.kind === 'count' || st.kind === 'rain' || st.kind === 'seek' || st.kind === 'rhythm' || st.kind === 'bounce' || st.kind === 'machine')) return;
     const n = st.kind === 'rhythm' ? st.hits : st.n; if (st.kind === 'rhythm' && !st.active) return; nc++;
-    rr(cx, cy, 196, 54, 27, n >= st.need ? 'rgba(200,255,210,.85)' : 'rgba(255,255,255,.78)'); ctx.save(); ctx.translate(cx + 34, cy + 27); ctx.scale(0.5, 0.5);
+    const missing = Math.max(0, st.need - (n || 0)); if (!missing) return;
+    const spacing = Math.min(40, 168 / missing), width = missing * spacing + 14;
+    rr(cx, cy, width, 46, 20, 'rgba(255,255,255,.84)');
+    for (let i = 0; i < missing; i++) {
+      ctx.save(); ctx.translate(cx + 7 + (i + .5) * spacing, cy + 23); ctx.scale(spacing / 100, spacing / 100);
     if (st.kind === 'seek') {
       if (st.what === 'peek') spriteAt(IMG.prop_bush_a, 0, 0, 99);
       else drawItem(st.what, 0, 0, null, 0);
     } else if (st.kind === 'rain') drawItem(st.skin === 'choc' ? 'chocstar' : 'shootingstar', 0, 0, null, 0); else if (st.kind === 'machine') drawItem('candy', 0, 0, '1', 0); else if (st.kind === 'count') drawItem('numbubble', 0, 0, null, 0); else if (st.kind === 'bounce') drawItem('star', 0, 0, null, 0); else { spriteAt(IMG.storybook_lute, 0, 0, 105); }
-    ctx.restore(); goalBar(cx + 62, cy + 27, 96, n, st.need); cx += 206; });
+          ctx.restore();
+    }
+    cx += width + 8;
+  });
 }
 
 /* ---------- draw everything ---------- */
@@ -2388,27 +2421,19 @@ function draw(){
   parts.forEach(q => { ctx.globalAlpha = clamp(q.life, 0, 1); if (q.shape === 'star') star5(q.x, q.y, q.s, q.c); else if (q.shape === 'petal') ell(q.x, q.y, q.s, q.s * 0.6, q.c, q.x * 0.05 + T * 0.05); else circ(q.x, q.y, q.s, q.c); }); ctx.globalAlpha = 1;
   ctx.restore();
   drawDark();
-  if (secretsHere.length) { const gx = VW - 232; rr(gx, 98, 214, 46, 23, 'rgba(255,255,255,.7)'); secretsHere.forEach((q, i) => { if (art(q.got ? 'foal' : 'foal_empty', gx + 52 + i * 54, 141, 0, 40)) return; circ(gx + 52 + i * 54, 121, 15, q.got ? '#ff8fc7' : 'rgba(170,170,190,.45)'); if (q.got && IMG.cloudunicorn_happy) pic(IMG.cloudunicorn_happy, gx + 52 + i * 54, 135, 30); }); }
-  // top bar: what she is collecting, and the star meter
-  if (L.puzzle) { /* stages 16-18: nothing to collect, no goal bars */ }
-  else if (items.length > 0 && items.length <= 6) { rr(18, 14, 34 + items.length * 62, 76, 38, 'rgba(255,255,255,.75)');
-    items.forEach((it, i) => { ctx.save(); ctx.translate(66 + i * 62, 52); ctx.scale(0.72, 0.72); ctx.globalAlpha = i < got ? 1 : 0.28; drawItem(it.kind || L.collect, 0, 0, it.col, 0); ctx.restore(); }); }
-  else if (items.length > 6) { let gx = 18; groups().forEach(g => { rr(gx, 14, 200, 76, 38, g.got === g.n ? 'rgba(200,255,210,.85)' : 'rgba(255,255,255,.75)'); ctx.save(); ctx.translate(gx + 44, 52); ctx.scale(0.72, 0.72); drawItem(g.kind, 0, 0, g.col, 0); ctx.restore();
-      goalBar(gx + 80, 52, 90, g.got, g.n); gx += 210; }); }
-  drawPocket(); drawChips();
-  if (bonus.length && L.need && !L.puzzle) { const ok = starsOK(); rr(18, 98, 190, 54, 27, ok ? 'rgba(200,255,210,.85)' : 'rgba(255,255,255,.75)'); spriteAt(IMG.item_star, 50, 125, 42); goalBar(76, 125, 90, bonusN, L.need || 0); }
-  // the goal of the level, big on the screen for the first seconds
-  if (T < 420 && !fin && !L.puzzle && items.length) { const a = T < 360 ? 1 : 1 - (T - 360) / 60, cx = VW / 2, cy = 215, gs = groups(), starGoal = L.need || 0, w = Math.max(210, 60 + gs.length * 210 + (starGoal ? 185 : 0)); ctx.globalAlpha = a;
-    const fit = Math.min(1, (VW - 30) / w); ctx.save(); ctx.translate(cx, cy); ctx.scale(fit, fit); ctx.translate(-cx, -cy);
-    rr(cx - w / 2, cy - 75, w, 150, 40, 'rgba(255,255,255,.88)');
-    ctx.fillStyle = '#b0409a'; ctx.font = 'bold 64px "Comic Sans MS", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    let gx = cx - w / 2 + 70; gs.forEach(g => { ctx.save(); ctx.translate(gx, cy); ctx.scale(1.1, 1.1); drawItem(g.kind, 0, 0, g.col, 0); ctx.restore(); ctx.save(); ctx.translate(gx + 58, cy); ctx.scale(1.4, 1.4); goalBar(0, 0, 90, 0, g.n); ctx.restore(); gx += 210; });
-    if (starGoal) {
-      spriteAt(IMG.item_star, gx + 10, cy, 76);
-      ctx.save(); ctx.translate(gx + 62, cy); ctx.scale(1.4, 1.4);
-      goalBar(0, 0, 86, bonusN, starGoal); ctx.restore();
+  if (secretsHere.length) { const gx = VW - 232; rr(gx, 98, 214, 46, 23, 'rgba(255,255,255,.7)'); secretsHere.forEach((q, i) => { if (art(q.got ? 'foal' : 'foal_empty', gx + 52 + i * 54, 141, 0, 40)) return; ctx.save(); ctx.globalAlpha = q.got ? 1 : .62; spriteAt(IMG.cloudunicorn_happy, gx + 52 + i * 54, 121, 38); ctx.restore(); }); }
+  if (!L.puzzle) {
+    const pending = goals();
+    if (T >= 420 || fin || !items.length) goalPictures(pending, 18, 14, VW - 270, 56);
+    if (T < 420 && !fin && items.length) {
+      const count = pending.reduce((total, goal) => total + goal.missing, 0);
+      const width = Math.min(VW * .55, count * 66);
+      ctx.globalAlpha = T < 360 ? 1 : (420 - T) / 60;
+      goalPictures(pending, (VW - width - 16) / 2, 166, width, 66);
+      ctx.globalAlpha = 1;
     }
-    ctx.restore(); ctx.globalAlpha = 1; }
+  }
+  drawPocket(); drawChips();
   if (stars.length) { rr(VW - 232, 14, 214, 76, 38, 'rgba(255,255,255,.75)'); for (let i = 0; i < 3; i++) star5(VW - 185 + i * 60, 52, 24 + (meter >= 3 ? Math.sin(T * 0.2 + i) * 3 : 0), i < meter ? '#ffd028' : 'rgba(170,170,190,.45)'); }
 }
 

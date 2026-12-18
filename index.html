@@ -89,7 +89,13 @@
   #mus { background-image:url('art/storybook/lute.webp') !important }
   #home { background-image:url('art/fairyqueen/door.png') !important }
   #partybtn { background-image:url('art/props/prop_heart_pink.png') !important }
-  #snd.off, #mus.off { filter:grayscale(.9); opacity:.55 }
+  #snd, #mus { width:max(14vh,52px); height:max(14vh,52px); border-radius:50%;
+    background-color:rgba(255,251,232,.94) !important; background-size:77% !important;
+    border:2px solid #76583d !important; box-shadow:0 2px 5px #4e392955 !important; }
+  #mus { left:calc(50% - max(23vh,86px)) }
+  #snd.off, #mus.off { filter:grayscale(.75); opacity:1 }
+  #snd.off::after, #mus.off::after { content:''; position:absolute; left:16%; top:48%;
+    width:68%; height:8%; border-radius:4px; background:#8d3049; transform:rotate(-42deg); }
   #rotate { font-size:clamp(18px, 6vw, 35px); color:#633965; text-align:center }
   .stop .map-mark { width:65%; height:65%; object-fit:contain }
   .stop .bd .map-mark { width:100%; height:100% }

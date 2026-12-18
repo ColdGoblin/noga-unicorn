@@ -35,8 +35,8 @@
     return { step: 0, completed: false };
   }
 
-  let checkpoint = loadCheckpoint(), intro = 0, motion = null, movingTo = null, idle = 0, hand = false;
-  let lastPrompt = null, nextRepeat = 600;
+  let checkpoint = loadCheckpoint(), intro = 0, motion = null, movingTo = null, hintTime = 0, hint = 0;
+  let lastPrompt = null;
   FH.fqQueen = 170;
   lazyArt(index, () => load('fqQueen', 'art/ui/sticker_20.png'));
   LEVELS.push(NWL('fairyqueen', 20, 'fqQueen', {
@@ -59,9 +59,8 @@
   }
   function resetHint() {
     lastPrompt = null;
-    nextRepeat = 600;
-    idle = 0;
-    hand = false;
+    hintTime = 0;
+    hint = 0;
   }
   function say(id) {
     if (LANG !== 'he' || !soundOn) return;
@@ -129,7 +128,7 @@
     if (q && visible(q) && Math.abs(w.x - q.x) < q.size * .62 && Math.abs(w.y - q.y) < q.size * .62) {
       if (q.id === 'roots') {
         movingTo = 1540;
-        hand = false;
+        hint = 0;
       } else {
         sfx.sup();
         if (q.bridge || q.id === 'star' || q.id === 'free') motion = { q, elapsed: 0, duration: q.id === 'star' ? 31 : 53 };
@@ -137,7 +136,6 @@
       }
       return true;
     }
-    if (q && visible(q)) hand = true;
     // A finger on the path can still steer. Tapping scenery above it is harmless.
     return w.y < G - 70;
   };
@@ -178,26 +176,30 @@
     }
     const q = active();
     if (!q || !visible(q) || movingTo !== null) return;
+    const number = Math.min(8, checkpoint.step + 1);
     if (lastPrompt !== q) {
-      say(q.id);
       lastPrompt = q;
+      say('q' + number);
+      return;
     }
-    if (Math.abs(p.vx) > 1) {
-      idle = 0;
-      nextRepeat = 600;
-    } else {
-      idle += dt;
-      if (idle >= 300) hand = true;
-      if (idle >= nextRepeat) {
-        say(q.id);
-        nextRepeat += 600;
-      }
+    // The update clock runs in 60 Hz units. Only count time when the clue is visible.
+    hintTime += dt;
+    if (hint === 0 && hintTime >= 20 * 60) {
+      hint = 1;
+      say('q' + number);
+    }
+    if (hint === 1 && hintTime >= 40 * 60) {
+      hint = 2;
+      say('h' + number);
     }
   };
 
   window.FAIRYQUEEN = {
     index, steps, queen, here, active, visible,
-    state: () => ({ ...checkpoint, intro, motion, hand }),
-    repeat() { const q = active(); if (q && visible(q)) { hand = true; say(q.id); } }
+    state: () => ({ ...checkpoint, intro, motion, glow: hint >= 1, hand: hint >= 2 }),
+    repeat() {
+      const q = active();
+      if (q && visible(q)) say((hint >= 2 ? 'h' : 'q') + Math.min(8, checkpoint.step + 1));
+    }
   };
 })();

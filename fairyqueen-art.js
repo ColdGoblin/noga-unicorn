@@ -95,7 +95,7 @@
     ctx.save();
     ctx.translate(-camX, -camY);
     const tunnel = level.steps[1];
-    sprite('roots', tunnel.x, G - 150, 480, 300, state.step === 1 && !state.motion);
+    sprite('roots', tunnel.x, G - 150, 480, 300, state.step === 1 && state.glow && !state.motion);
     level.steps.forEach((q, i) => {
       if (!q.bridge || q.far < camX - 150 || q.bank > camX + VW + 150) return;
       const middle = (q.bank + q.far) / 2, width = q.far - q.bank;
@@ -112,12 +112,11 @@
         if (q.art !== 'spool') sprite(q.art, q.x + (q.far + 30 - q.x) * k, q.y - Math.sin(k * Math.PI) * 160, q.size);
       }
     });
-    if (state.step === 3 && !state.motion) sprite('moonFairy', level.steps[3].x + 47, G - 161, 114);
     if (state.motion?.q.id === 'free') {
       const k = state.motion.elapsed / state.motion.duration;
       const q = state.motion.q;
+      sprite('moonFairy', q.x + 60 + k * 155, G - 207 - Math.sin(k * Math.PI / 2) * 108, 160);
       sprite('leaf', q.x - 65 * k, q.y + 110 * k, q.size * (1 - k * .5));
-      sprite('moonFairy', q.x + 47 + k * 168, G - 161 - Math.sin(k * Math.PI / 2) * 152, 128);
     }
     ctx.restore();
   };
@@ -126,7 +125,7 @@
   draw = function () {
     paint.apply(this, arguments);
     if (!level.here()) return;
-    const { step, intro, motion, hand } = level.state();
+    const { step, intro, motion, glow, hand } = level.state();
     const q = level.active();
     repeat.disabled = !q || !level.visible(q) || !soundOn;
     ctx.save();
@@ -152,11 +151,12 @@
         sprite('star', star.x + (x - star.x) * k, star.y + (y - star.y) * k - Math.sin(k * Math.PI) * 105, 130 - 87 * k);
       } else if (step >= firstStar) {
         ctx.globalAlpha = q === star ? 1 : .58;
-        sprite('star', star.x, star.y, star.size, 0, q === star);
+        sprite('star', star.x, star.y, star.size, 0, q === star && glow);
         ctx.globalAlpha = 1;
       }
     }
-    if (q && q.id !== 'roots' && q.id !== 'star') sprite(q.art, q.x, q.y, q.size, 0, true);
+    if (q?.id === 'free') sprite('moonFairy', q.x + 60, G - 207, 160);
+    if (q && q.id !== 'roots' && q.id !== 'star') sprite(q.art, q.x, q.y, q.size, 0, glow);
     if (q && hand && level.visible(q)) sprite('hand', q.x + 12, q.y + 76, 89);
     ctx.restore();
   };

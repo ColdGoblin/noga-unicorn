@@ -73,6 +73,7 @@
     mac_dreidel_win: 'יצאה ה! הסביבון בתיק',
     mac_dreidel_retry_pe: 'יצאה פ. עוד סיבוב!',
     mac_dreidel_retry_nun: 'יצאה נ. עוד סיבוב!',
+    mac_dreidel_retry_gimel: 'יצאה ג. עוד סיבוב!',
     mac_oil_poured: 'השמן בפנים! עכשיו הנרות',
     mac_oil_first: 'קודם שמן: לחצי על הכד שבתיק',
     mac_four_lights: 'איזה אור יפה!',

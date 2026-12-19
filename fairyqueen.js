@@ -175,6 +175,8 @@
       return;
     }
     const q = active();
+    // No walk buttons here: take Noga to the next object until it is well inside the screen.
+    if (q && p.x < q.x - 300 && (!visible(q) || q.x > camX + VW - 160)) stopAt(Math.min(q.x - 300, p.x + 7.5 * dt));
     if (!q || !visible(q) || movingTo !== null) return;
     const number = Math.min(8, checkpoint.step + 1);
     if (lastPrompt !== q) {
